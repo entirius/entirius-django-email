@@ -2,9 +2,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from django_email.schemas.validators import WysiwygStr
+from django_email.settings import EMAIL_AVAILABLE_LANGUAGES, EMAIL_DEFAULT_LANGUAGE
 
 
 class AccountsNewAccountUpdateRequest(BaseModel):
@@ -124,3 +125,37 @@ class ContactFormsSubmissionUpdateRequest(BaseModel):
     label_code: str | None = Field(None, description="Table label for the code row", max_length=_LABEL_MAX)
     label_body: str | None = Field(None, description="Table label for the body row", max_length=_LABEL_MAX)
     closing_copy: WysiwygStr = Field(None, description="Paragraph rendered after the body", max_length=_COPY_MAX)
+
+
+class CheckoutOrderConfirmationUpdateRequest(BaseModel):
+    subject: str | None = Field(None, description="Email subject; <order_number> is replaced", max_length=256)
+    preheader: str | None = Field(None, description="Inbox preview text", max_length=256)
+    heading: str | None = Field(None, description="H1 heading", max_length=256)
+    intro: str | None = Field(None, description="Paragraph under the heading")
+    split_note: str | None = Field(None, description="Shown when the purchase has more than one part")
+    transfer_heading: str | None = Field(None, description="Heading of the bank transfer box", max_length=256)
+    transfer_note: str | None = Field(None, description="Note under the bank transfer details")
+    cod_note: str | None = Field(None, description="Cash on delivery note, followed by the amount due")
+    paid_note: str | None = Field(None, description="Shown when the order is paid")
+    help: str | None = Field(None, description="Help/support text")
+
+
+class CheckoutOrderCanceledUpdateRequest(BaseModel):
+    subject: str | None = Field(None, description="Email subject; <order_number> is replaced", max_length=256)
+    preheader: str | None = Field(None, description="Inbox preview text", max_length=256)
+    heading: str | None = Field(None, description="H1 heading", max_length=256)
+    intro: str | None = Field(None, description="Paragraph under the heading")
+    refund_note: str | None = Field(None, description="Shown only when the order was paid")
+    help: str | None = Field(None, description="Help/support text")
+
+
+class TemplatePreviewQuery(BaseModel):
+    language: str = Field(EMAIL_DEFAULT_LANGUAGE, description="Language iso2, one of EMAIL_AVAILABLE_LANGUAGES")
+    variant: str = Field(description="Sample variant of the email type", min_length=1, max_length=32)
+
+    @field_validator("language")
+    @classmethod
+    def _available_language(cls, value: str) -> str:
+        if value not in EMAIL_AVAILABLE_LANGUAGES:
+            raise ValueError(f"Language must be one of: {', '.join(EMAIL_AVAILABLE_LANGUAGES)}")
+        return value

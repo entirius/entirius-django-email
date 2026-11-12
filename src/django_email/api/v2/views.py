@@ -8,6 +8,8 @@ from django_utils.api.exceptions import NotFound
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from pydantic import ValidationError
 from rest_framework import status, viewsets
+from rest_framework.exceptions import NotFound as DRFNotFound
+from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework_simplejwt.authentication import JWTAuthentication
@@ -22,12 +24,15 @@ from django_email.schemas.requests.templates import (
     AccountsResetPasswordUpdateRequest,
     AgreementsNewsletterSignupUpdateRequest,
     AllegroVirtualProductUpdateRequest,
+    CheckoutOrderCanceledUpdateRequest,
+    CheckoutOrderConfirmationUpdateRequest,
     CheckoutVirtualProductUpdateRequest,
     ContactFormsBookingAdminNotificationUpdateRequest,
     ContactFormsBookingConfirmationUpdateRequest,
     ContactFormsSubmissionUpdateRequest,
     LoyaltyCouponConfirmationUpdateRequest,
     ReturnsReturnConfirmationUpdateRequest,
+    TemplatePreviewQuery,
 )
 from django_email.schemas.responses.channel import ChannelListResponse, ChannelResponse
 from django_email.schemas.responses.lang_channel_config import LangChannelConfigListResponse, LangChannelConfigResponse
@@ -36,6 +41,8 @@ from django_email.schemas.responses.templates import (
     AccountsResetPasswordResponse,
     AgreementsNewsletterSignupResponse,
     AllegroVirtualProductResponse,
+    CheckoutOrderCanceledResponse,
+    CheckoutOrderConfirmationResponse,
     CheckoutVirtualProductResponse,
     ContactFormsBookingAdminNotificationResponse,
     ContactFormsBookingConfirmationResponse,
@@ -43,13 +50,17 @@ from django_email.schemas.responses.templates import (
     LoyaltyCouponConfirmationResponse,
     ReturnsReturnConfirmationResponse,
     TemplateListResponse,
+    TemplatePreviewResponse,
 )
 from django_email.services import channel_service, lang_config_service, template_service
+from django_email.services.samples import UnknownSampleVariant
 
 EMAIL_TYPE_RESPONSE_SCHEMAS: dict[str, type] = {
     "accounts-new-account": AccountsNewAccountResponse,
     "accounts-reset-password": AccountsResetPasswordResponse,
     "checkout-virtual-product": CheckoutVirtualProductResponse,
+    "checkout-order-confirmation": CheckoutOrderConfirmationResponse,
+    "checkout-order-canceled": CheckoutOrderCanceledResponse,
     "loyalty-coupon-confirmation": LoyaltyCouponConfirmationResponse,
     "returns-return-confirmation": ReturnsReturnConfirmationResponse,
     "allegro-virtual-product": AllegroVirtualProductResponse,
@@ -63,6 +74,8 @@ EMAIL_TYPE_UPDATE_SCHEMAS: dict[str, type] = {
     "accounts-new-account": AccountsNewAccountUpdateRequest,
     "accounts-reset-password": AccountsResetPasswordUpdateRequest,
     "checkout-virtual-product": CheckoutVirtualProductUpdateRequest,
+    "checkout-order-confirmation": CheckoutOrderConfirmationUpdateRequest,
+    "checkout-order-canceled": CheckoutOrderCanceledUpdateRequest,
     "loyalty-coupon-confirmation": LoyaltyCouponConfirmationUpdateRequest,
     "returns-return-confirmation": ReturnsReturnConfirmationUpdateRequest,
     "allegro-virtual-product": AllegroVirtualProductUpdateRequest,
@@ -404,3 +417,47 @@ class EmailTemplateViewSet(viewsets.ViewSet):
         except NotFound:
             return Response({"detail": "Not found"}, status=status.HTTP_404_NOT_FOUND)
         return Response(_build_template_response(instance, email_type), status=status.HTTP_200_OK)
+
+    @extend_schema(
+        summary="Preview email template",
+        description=(
+            "Renders the email type from synthetic sample data with the channel's saved wording. "
+            "checkout-order-confirmation: variants transfer, cod, paid, split; "
+            "checkout-order-canceled: variants unpaid, paid."
+        ),
+        parameters=[
+            OpenApiParameter(
+                name="shop_idx", location=OpenApiParameter.PATH, required=True, type=str, description="Shop identifier"
+            ),
+            OpenApiParameter(
+                name="email_type",
+                location=OpenApiParameter.PATH,
+                required=True,
+                type=str,
+                description="Email type slug",
+            ),
+            OpenApiParameter(
+                name="language", location=OpenApiParameter.QUERY, required=False, type=str, description="Language iso2"
+            ),
+            OpenApiParameter(
+                name="variant", location=OpenApiParameter.QUERY, required=True, type=str, description="Sample variant"
+            ),
+        ],
+        responses={
+            200: TemplatePreviewResponse,
+            400: {"description": "Unknown variant"},
+            404: {"description": "No preview for this email type"},
+        },
+    )
+    def preview(self, request: Request, shop_idx: str, email_type: str) -> Response:
+        try:
+            query = TemplatePreviewQuery(**request.query_params.dict())
+        except ValidationError as exc:
+            raise_pydantic_as_drf(exc)
+        try:
+            subject, text, html = template_service.render_preview(email_type, shop_idx, query.language, query.variant)
+        except NotFound:
+            raise DRFNotFound("No preview for this email type") from None
+        except UnknownSampleVariant:
+            raise DRFValidationError({"variant": [f"Unknown variant: {query.variant}"]}) from None
+        return Response(TemplatePreviewResponse(subject=subject, html=html, text=text).model_dump())

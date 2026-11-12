@@ -2,8 +2,11 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+from collections.abc import Callable
+
 from django.db import models
 from django.db.models import Model, QuerySet
+from django.utils import translation
 from django_utils.api.exceptions import NotFound
 
 from django_email.models import (
@@ -11,6 +14,9 @@ from django_email.models import (
     AccountsResetPassword,
     AgreementsNewsletterSignup,
     AllegroVirtualProduct,
+    Channel,
+    CheckoutOrderCanceled,
+    CheckoutOrderConfirmation,
     CheckoutVirtualProduct,
     ContactFormsBookingAdminNotification,
     ContactFormsBookingConfirmation,
@@ -18,11 +24,17 @@ from django_email.models import (
     LoyaltyCouponConfirmation,
     ReturnsReturnConfirmation,
 )
+from django_email.service.checkout.order_canceled import OrderCanceledEmail
+from django_email.service.checkout.order_confirmation import OrderConfirmationEmail
+from django_email.service.checkout.order_email import OrderEmailService
+from django_email.services import samples
 
 EMAIL_TYPE_MODELS: dict[str, type] = {
     "accounts-new-account": AccountsNewAccount,
     "accounts-reset-password": AccountsResetPassword,
     "checkout-virtual-product": CheckoutVirtualProduct,
+    "checkout-order-confirmation": CheckoutOrderConfirmation,
+    "checkout-order-canceled": CheckoutOrderCanceled,
     "loyalty-coupon-confirmation": LoyaltyCouponConfirmation,
     "returns-return-confirmation": ReturnsReturnConfirmation,
     "allegro-virtual-product": AllegroVirtualProduct,
@@ -70,3 +82,21 @@ def update_template(email_type: str, pk: int, shop_idx: str, **fields: object) -
         setattr(instance, field, value)
     instance.save()
     return instance
+
+
+# slug -> (sample builder, email service); a builder raises samples.UnknownSampleVariant for a variant it lacks.
+PREVIEWS: dict[str, tuple[Callable[[str], object], type[OrderEmailService]]] = {
+    "checkout-order-confirmation": (samples.order_confirmation, OrderConfirmationEmail),
+    "checkout-order-canceled": (samples.order_canceled, OrderCanceledEmail),
+}
+
+
+def render_preview(email_type: str, shop_idx: str, language: str, variant: str) -> tuple[str, str, str]:
+    """Render (subject, text, html) of a type from sample data with the channel's saved wording."""
+    if email_type not in PREVIEWS or not Channel.objects.filter(idx=shop_idx).exists():
+        raise NotFound("No preview for this email type")
+    build_sample, service_class = PREVIEWS[email_type]
+    data = build_sample(variant)
+    # EmailService activates its language globally; keep that inside this request.
+    with translation.override(language):
+        return service_class(language=language, channel_idx=shop_idx).render(data)
