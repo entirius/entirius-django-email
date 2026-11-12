@@ -47,7 +47,11 @@ class _ContactFormEmailBase(EmailService):
 
         if attachments:
             self.domain.send_email_with_attachments(
-                subject=subject, recipient_list=email, html_message=html_message, attachments=attachments
+                subject=subject,
+                recipient_list=email,
+                html_message=html_message,
+                attachments=attachments,
+                message=message,
             )
         else:
             self.domain.send_email(subject=subject, message=message, recipient_list=email, html_message=html_message)
