@@ -21,12 +21,12 @@ INSTRUCTIONS_ATTRIBUTES = {"a": {"href"}}
 INSTRUCTIONS_URL_SCHEMES = {"http", "https", "mailto"}
 
 
-def sanitize_instructions(html: str | None) -> str:
+def sanitize_instructions(raw_html: str | None) -> str:
     """Payment instructions come from the payment method config; only a small formatting allowlist survives."""
-    if not html:
+    if not raw_html:
         return ""
     return nh3.clean(
-        html, tags=INSTRUCTIONS_TAGS, attributes=INSTRUCTIONS_ATTRIBUTES, url_schemes=INSTRUCTIONS_URL_SCHEMES
+        raw_html, tags=INSTRUCTIONS_TAGS, attributes=INSTRUCTIONS_ATTRIBUTES, url_schemes=INSTRUCTIONS_URL_SCHEMES
     )
 
 
