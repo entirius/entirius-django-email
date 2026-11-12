@@ -8,18 +8,6 @@ from django_email.service import EmailService
 from django_email.template import EmailTemplate
 
 ORDER_NUMBER_PLACEHOLDER = "<order_number>"
-SYSTEM_FONT_STACK = "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-GENERIC_FAMILIES = {"serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui"}
-
-
-def font_stack(font_family: str | None) -> str:
-    """The channel font first, then a system stack; no web font is downloaded.
-
-    A generic family in the channel value would end the stack early, so it is dropped (the system stack ends in one).
-    """
-    families = [name.strip() for name in (font_family or "").split(",")]
-    named = [name for name in families if name and name.lower() not in GENERIC_FAMILIES]
-    return ", ".join([*named, SYSTEM_FONT_STACK])
 
 
 class OrderEmailService(EmailService):
@@ -32,12 +20,10 @@ class OrderEmailService(EmailService):
         return {}
 
     def prepare_context(self, *, data: object) -> dict:
-        ctx = self.channel.variables_as_dict(self.language)
+        ctx = self.channel_context()
         ctx.update(self.model.variables_as_dict())
         ctx["subject"] = ctx["subject"].replace(ORDER_NUMBER_PLACEHOLDER, self.order_numbers(data))
-        ctx.update(
-            data=data, currency=data.currency, language=self.language, font_stack=font_stack(ctx.get("font_family"))
-        )
+        ctx.update(data=data, currency=data.currency)
         ctx.update(self.data_context(data))
         return ctx
 

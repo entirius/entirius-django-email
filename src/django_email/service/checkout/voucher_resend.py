@@ -41,7 +41,7 @@ class VoucherResendEmailService(EmailService):
             "currency": currency,
             "voucher_id": voucher_id,
         }
-        ctx.update(self.channel.variables_as_dict(self.language))
+        ctx.update(self.channel_context())
         if self.model:
             ctx.update(self.model.subject_for(CheckoutVoucher.KIND_RESEND))
             ctx.update(self.model.variables_as_dict())

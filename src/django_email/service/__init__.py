@@ -10,6 +10,19 @@ from django_email.models import Channel
 from django_email.settings import EMAIL_AVAILABLE_LANGUAGES, EMAIL_DEFAULT_LANGUAGE
 from django_email.template import EmailTemplate
 
+SYSTEM_FONT_STACK = "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+GENERIC_FAMILIES = {"serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui"}
+
+
+def font_stack(font_family: str | None) -> str:
+    """The channel font first, then a system stack; no web font is downloaded.
+
+    A generic family in the channel value would end the stack early, so it is dropped (the system stack ends in one).
+    """
+    families = [name.strip() for name in (font_family or "").split(",")]
+    named = [name for name in families if name and name.lower() not in GENERIC_FAMILIES]
+    return ", ".join([*named, SYSTEM_FONT_STACK])
+
 
 class EmailService(ProcessLoggerMixin, ABC):
     class ExceptionType:
@@ -69,6 +82,12 @@ class EmailService(ProcessLoggerMixin, ABC):
 
     def set_from_email(self, from_email: str):
         self.domain.set_from_email(from_email)
+
+    def channel_context(self) -> dict:
+        """Channel variables plus what `base/layout` needs: the `<html lang>` and the font stack."""
+        ctx = self.channel.variables_as_dict(self.language)
+        ctx.update(language=self.language, font_stack=font_stack(ctx.get("font_family")))
+        return ctx
 
     def get_subject(self) -> str:
         raise NotImplementedError

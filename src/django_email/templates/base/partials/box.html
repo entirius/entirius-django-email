@@ -1,9 +1,9 @@
-{# Bordered note. rows: (label, value) pairs, escaped; body_html: sanitised by the service; note: escaped text. #}
+{# Bordered note. rows: (label, value) pairs, escaped, a label ending in ":" gets no second one; body_html: sanitised by the service; note: escaped text. #}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 12px;">
   <tr>
     <td style="padding: 16px; border: 1px solid {{ brand_text_clr|default:'#404040' }}; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px; color: {{ main_text_clr|default:'#141414' }};">
       {% if heading %}<p style="margin: 0 0 8px 0; font-weight: bold;">{{ heading }}</p>{% endif %}
-      {% for label, value in rows %}<p style="margin: 0;">{{ label }}: <strong>{{ value }}</strong></p>{% endfor %}
+      {% for label, value in rows %}<p style="margin: 0;">{{ label }}{% if label|last != ":" %}:{% endif %} <strong>{{ value }}</strong></p>{% endfor %}
       {% if body_html %}{{ body_html|safe }}{% endif %}
       {% if note %}<p style="margin: 8px 0 0 0;">{{ note }}</p>{% endif %}
     </td>

@@ -19,7 +19,7 @@ class InvoiceEmail(EmailService):
 
     def prepare_context(self, username: str, order_id: str) -> dict:
         context = {"subject": self.get_subject()}
-        context.update(self.channel.variables_as_dict(self.language))
+        context.update(self.channel_context())
         if self.model:
             context.update(self.model.subject_as_dict(order_id))
             context.update(self.model.variables_as_dict(username, order_id))

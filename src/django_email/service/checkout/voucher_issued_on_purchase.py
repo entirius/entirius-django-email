@@ -41,7 +41,7 @@ class VoucherIssuedOnPurchaseEmailService(EmailService):
             "currency": currency,
             "voucher_id": voucher_id,
         }
-        ctx.update(self.channel.variables_as_dict(self.language))
+        ctx.update(self.channel_context())
         if self.model:
             ctx.update(self.model.subject_for(CheckoutVoucher.KIND_ISSUED_ON_PURCHASE))
             ctx.update(self.model.variables_as_dict())

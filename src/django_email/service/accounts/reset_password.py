@@ -19,7 +19,7 @@ class ResetPasswordEmail(EmailService):
 
     def prepare_context(self, confirmation_link: str) -> dict:
         default_context = {"subject": self.get_subject(), "confirmation_link": confirmation_link}
-        default_context.update(self.channel.variables_as_dict(self.language))
+        default_context.update(self.channel_context())
         if self.model:
             default_context.update(self.model.subject_as_dict())
             default_context.update(self.model.variables_as_dict())

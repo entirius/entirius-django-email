@@ -5,7 +5,7 @@
 import logging
 from smtplib import SMTPException, SMTPServerDisconnected
 
-from django.core.mail import EmailMessage, EmailMultiAlternatives, get_connection
+from django.core.mail import EmailMultiAlternatives, get_connection
 from django_utils.api.exceptions import BadRequest
 from process_logger import ProcessLoggerMixin
 
@@ -114,10 +114,12 @@ class EmailDomain(ProcessLoggerMixin):
         recipient_list: list[str],
         html_message: str = None,
         extra_headers: dict[str, str] | None = None,
+        attachments: list[tuple[str, bytes, str]] | None = None,
     ):
-        """Send one multipart message: the text part, plus the HTML alternative when given.
+        """Send one multipart message: the text part, the HTML alternative when given, then the attachments.
 
-        BCC and ``extra_headers`` apply to the same message on every call.
+        ``attachments`` are ``(filename, content, mimetype)`` triples. BCC and ``extra_headers`` apply to the same
+        message on every call.
         """
         try:
             self.logger.add_log_param_once("subject", subject)
@@ -135,6 +137,8 @@ class EmailDomain(ProcessLoggerMixin):
             )
             if html_message:
                 email_msg.attach_alternative(html_message, "text/html")
+            for filename, content, mimetype in attachments or []:
+                email_msg.attach(filename, content, mimetype)
             email_msg.send(fail_silently=False)
             self.logger.info(f"Email sent with subject {subject} to {str(recipient_list)}")
 
@@ -145,39 +149,20 @@ class EmailDomain(ProcessLoggerMixin):
         except Exception as e:
             self._raise_exception_by_type(e)
 
-    def _build_html_message(self, subject: str, html_message: str, recipient_list: list[str]) -> EmailMessage:
-        email_message = EmailMessage(
-            subject=subject,
-            body=html_message,
-            from_email=self.get_from_email(),
-            to=recipient_list,
-            bcc=self._bcc,
-            connection=self.channel_smtp_connection,
-        )
-        email_message.content_subtype = "html"
-        return email_message
-
-    def _send_with_smtp_handling(self, email_message: EmailMessage, subject: str, recipient_list: list[str]) -> None:
-        self.logger.add_log_param_once("subject", subject)
-        self.logger.add_log_param_once("recipient_list", recipient_list)
-        try:
-            email_message.send(fail_silently=False)
-            self.logger.info(f"Email sent with subject {subject} to {str(recipient_list)}")
-        except SMTPServerDisconnected as e:
-            self._raise_exception_by_type(e, status="FAIL", message=self.ExceptionMessage().smtp(e))
-        except SMTPException as e:
-            self._raise_exception_by_type(e, status="FAIL", message=self.ExceptionMessage().smtp(e))
-        except Exception as e:
-            self._raise_exception_by_type(e)
-
     def send_email_with_attachments(
-        self, subject: str, recipient_list: list[str], html_message: str = None, attachments: list[Attachment] = None
+        self,
+        subject: str,
+        recipient_list: list[str],
+        html_message: str = None,
+        attachments: list[Attachment] = None,
+        message: str = "",
     ):
-        email_message = self._build_html_message(subject, html_message, recipient_list)
+        """`send_email` with files read from disk; ``message`` is the text part."""
+        files = []
         for attachment in attachments or []:
             with open(attachment.path, "rb") as file:
-                email_message.attach(f"{attachment.name}.{attachment.ext}", file.read(), "application/octet-stream")
-        self._send_with_smtp_handling(email_message, subject, recipient_list)
+                files.append((f"{attachment.name}.{attachment.ext}", file.read(), "application/octet-stream"))
+        self.send_email(subject, message, recipient_list, html_message=html_message, attachments=files)
 
     def send_email_with_bytes_attachment(
         self,
@@ -187,7 +172,8 @@ class EmailDomain(ProcessLoggerMixin):
         attachment_content: bytes,
         attachment_filename: str,
         attachment_mimetype: str,
+        message: str = "",
     ):
-        email_message = self._build_html_message(subject, html_message, recipient_list)
-        email_message.attach(attachment_filename, attachment_content, attachment_mimetype)
-        self._send_with_smtp_handling(email_message, subject, recipient_list)
+        """`send_email` with one in-memory file; ``message`` is the text part."""
+        attachment = (attachment_filename, attachment_content, attachment_mimetype)
+        self.send_email(subject, message, recipient_list, html_message=html_message, attachments=[attachment])

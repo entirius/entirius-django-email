@@ -12,13 +12,13 @@ from django.core import mail
 
 from django_email.dto import DeliveryBlock, OrderItemRow, PaymentBlock
 from django_email.models import CheckoutOrderCanceled, CheckoutOrderConfirmation
+from django_email.service import SYSTEM_FONT_STACK, font_stack
 from django_email.service.checkout.order_canceled import OrderCanceledEmail
 from django_email.service.checkout.order_confirmation import (
     OrderConfirmationEmail,
     instructions_text,
     sanitize_instructions,
 )
-from django_email.service.checkout.order_email import SYSTEM_FONT_STACK, font_stack
 from django_email.services import samples
 
 from .factories import ChannelFactory, LangChannelConfigFactory, _get_or_create_language

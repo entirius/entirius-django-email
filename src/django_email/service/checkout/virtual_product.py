@@ -35,7 +35,7 @@ class VirtualProductEmail(EmailService):
         self, username: str, order_id: str, products: list[Product], instructions: list[Instruction]
     ) -> dict:
         default_context = {"subject": self.get_subject(), "products": products, "instructions": instructions}
-        default_context.update(self.channel.variables_as_dict(self.language))
+        default_context.update(self.channel_context())
         if self.model:
             default_context.update(self.model.subject_as_dict(order_id))
             default_context.update(self.model.variables_as_dict(username, order_id))

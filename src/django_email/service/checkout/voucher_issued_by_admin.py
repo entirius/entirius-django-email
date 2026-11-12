@@ -43,7 +43,7 @@ class VoucherIssuedByAdminEmailService(EmailService):
             "voucher_id": voucher_id,
             "issue_reason": issue_reason,
         }
-        ctx.update(self.channel.variables_as_dict(self.language))
+        ctx.update(self.channel_context())
         if self.model:
             ctx.update(self.model.subject_for(CheckoutVoucher.KIND_ISSUED_BY_ADMIN))
             ctx.update(self.model.variables_as_dict())

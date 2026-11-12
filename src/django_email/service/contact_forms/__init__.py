@@ -22,7 +22,7 @@ class _ContactFormEmailBase(EmailService):
 
     def prepare_context(self, payload: dict) -> dict:
         ctx = {"subject": self.get_subject(), **payload}
-        ctx.update(self.channel.variables_as_dict(self.language))
+        ctx.update(self.channel_context())
         if self.model:
             ctx.update(self.model.subject_as_dict())
             ctx.update(self.model.variables_as_dict())
