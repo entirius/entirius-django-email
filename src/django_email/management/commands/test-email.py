@@ -8,9 +8,12 @@ from django_email.service.accounts.new_account import NewAccountEmail
 from django_email.service.accounts.reset_password import ResetPasswordEmail
 from django_email.service.agreements.newsletter_signup import NewsletterSignupEmail
 from django_email.service.allegro.virtual_product import VirtualProductEmail as AllegroVirtualProductEmail
+from django_email.service.checkout.order_canceled import OrderCanceledEmail
+from django_email.service.checkout.order_confirmation import OrderConfirmationEmail
 from django_email.service.checkout.virtual_product import VirtualProductEmail
 from django_email.service.loyalty.coupon_confirmation import CouponConfirmationEmail
 from django_email.service.returns.return_confirmation import ReturnConfirmationEmail
+from django_email.services import samples
 
 
 class Command(BaseCommand):
@@ -20,7 +23,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "type",
             type=str,
-            help="new_account, reset_password, coupon_confirmation, return_confirmation, virtual_product, allegro_virtual_product, newsletter_signup",
+            help="new_account, reset_password, coupon_confirmation, return_confirmation, virtual_product, allegro_virtual_product, newsletter_signup, order_confirmation, order_canceled",
         )
         parser.add_argument("--lang", type=str, help="email language in iso2", default="pl")
 
@@ -98,6 +101,14 @@ class Command(BaseCommand):
             case "newsletter_signup":
                 test = NewsletterSignupEmail(language=lang, channel_idx=channel_idx)
                 test.send(email=[to], confirmation_link="https://example.com", username="test")
+            case "order_confirmation":
+                OrderConfirmationEmail(language=lang, channel_idx=channel_idx).send(
+                    email=[to], data=samples.order_confirmation("transfer")
+                )
+            case "order_canceled":
+                OrderCanceledEmail(language=lang, channel_idx=channel_idx).send(
+                    email=[to], data=samples.order_canceled("paid")
+                )
             case _:
                 self.stdout.write(self.style.ERROR("Invalid email type"))
                 return

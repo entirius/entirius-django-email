@@ -4,6 +4,8 @@ from django_email.admin.agreements.newsletter_signup import AgreementsNewsletter
 from django_email.admin.allegro.virtual_product import AllegroVirtualProductAdmin
 from django_email.admin.channel import ChannelAdmin
 from django_email.admin.checkout.invoice import CheckoutInvoiceAdmin
+from django_email.admin.checkout.order_canceled import CheckoutOrderCanceledAdmin
+from django_email.admin.checkout.order_confirmation import CheckoutOrderConfirmationAdmin
 from django_email.admin.checkout.virtual_product import CheckoutVirtualProductAdmin
 from django_email.admin.checkout.voucher import CheckoutVoucherAdmin
 from django_email.admin.contact_forms.booking_admin_notification import ContactFormsBookingAdminNotificationAdmin

@@ -61,6 +61,14 @@ VOUCHER_RESEND_EMAIL_TEMPLATE_PATH = getattr(
     "django_checkout/email/default_voucher_resend",
 )
 
+# ORDER_CONFIRMATION / ORDER_CANCELED (built on base/layout)
+ORDER_CONFIRMATION_EMAIL_TEMPLATE_PATH = getattr(
+    settings, "ORDER_CONFIRMATION_EMAIL_TEMPLATE_PATH", "django_checkout/email/default_order_confirmation"
+)
+ORDER_CANCELED_EMAIL_TEMPLATE_PATH = getattr(
+    settings, "ORDER_CANCELED_EMAIL_TEMPLATE_PATH", "django_checkout/email/default_order_canceled"
+)
+
 # ALLEGRO_VIRTUAL_PRODUCT
 ALLEGRO_VIRTUAL_PRODUCT_EMAIL_TEMPLATE_PATH = getattr(
     settings, "ALLEGRO_VIRTUAL_PRODUCT_EMAIL_TEMPLATE_PATH", "django_allegro/email/default_virtual_product"

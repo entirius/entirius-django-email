@@ -1,0 +1,16 @@
+{% extends 'base/layout.txt' %}{% load i18n %}{% block content %}{{ heading }}
+{% if data.customer_name %}
+{% blocktrans with name=data.customer_name %}Hello {{ name }},{% endblocktrans %}{% endif %}
+{{ intro }}
+
+{% trans "Order number" %}: {{ data.order_number }}
+{% trans "Order date" %}: {{ data.placed_at|date:"Y-m-d H:i" }}
+
+{% trans "Canceled items" %}
+{% for item in data.items %}{% include 'base/partials/item_row.txt' %}{% endfor %}
+{% trans "Total" %}: {{ data.total }} {{ currency }}
+{% if data.was_paid %}
+{{ refund_note }}
+{% endif %}
+{{ help }}
+{% endblock %}

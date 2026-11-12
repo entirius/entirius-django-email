@@ -4,6 +4,8 @@ from django_email.models.agreements.newsletter_signup import AgreementsNewslette
 from django_email.models.allegro.virtual_product import AllegroVirtualProduct
 from django_email.models.channel import Channel
 from django_email.models.checkout.invoice import CheckoutInvoice
+from django_email.models.checkout.order_canceled import CheckoutOrderCanceled
+from django_email.models.checkout.order_confirmation import CheckoutOrderConfirmation
 from django_email.models.checkout.virtual_product import CheckoutVirtualProduct
 from django_email.models.checkout.voucher import CheckoutVoucher
 from django_email.models.contact_forms.booking_admin_notification import ContactFormsBookingAdminNotification

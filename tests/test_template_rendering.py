@@ -30,6 +30,8 @@ TEMPLATE_PATHS = [
     "django_allegro/email/default_virtual_product.html",
     "django_loyalty/email/default_get_coupon.html",
     "django_returns/email/default_return.html",
+    "django_checkout/email/default_order_confirmation.html",
+    "django_checkout/email/default_order_canceled.html",
 ]
 
 
