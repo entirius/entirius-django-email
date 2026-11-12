@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% if shop_name %}{{ shop_name }}
+
+{% endif %}{% block content %}{% endblock %}
+--
+{% if footer_automatic_copy %}{{ footer_automatic_copy }}{% else %}{% trans 'FooterAutomaticCopy' %}{% endif %}
+{% endautoescape %}
