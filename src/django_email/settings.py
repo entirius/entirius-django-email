@@ -14,6 +14,10 @@ DEFAULT_FROM_EMAIL = getattr(settings, "DEFAULT_FROM_EMAIL", None)
 # that do not install those packages). Enabled by default.
 EMAIL_ADMIN_API_ENABLED = getattr(settings, "EMAIL_ADMIN_API_ENABLED", True)
 
+# Origin that turns a relative media path ("/media/...") into an absolute URL for email pictures
+# (`urls_helper.absolute_media_url`); None = emails carry no relative pictures.
+EMAIL_MEDIA_BASE_URL: str | None = getattr(settings, "EMAIL_MEDIA_BASE_URL", None)
+
 # NEW_ACCOUNT
 NEW_ACCOUNT_EMAIL_TEMPLATE_PATH = getattr(
     settings, "NEW_ACCOUNT_EMAIL_TEMPLATE_PATH", "django_accounts/email/default_new_account"
@@ -67,6 +71,14 @@ ORDER_CONFIRMATION_EMAIL_TEMPLATE_PATH = getattr(
 )
 ORDER_CANCELED_EMAIL_TEMPLATE_PATH = getattr(
     settings, "ORDER_CANCELED_EMAIL_TEMPLATE_PATH", "django_checkout/email/default_order_canceled"
+)
+
+# STOCK_ALERT_SIGNUP / STOCK_ALERT_AVAILABLE (django_stock_alerts, built on base/layout)
+STOCK_ALERT_SIGNUP_EMAIL_TEMPLATE_PATH = getattr(
+    settings, "STOCK_ALERT_SIGNUP_EMAIL_TEMPLATE_PATH", "django_stock_alerts/email/default_signup"
+)
+STOCK_ALERT_AVAILABLE_EMAIL_TEMPLATE_PATH = getattr(
+    settings, "STOCK_ALERT_AVAILABLE_EMAIL_TEMPLATE_PATH", "django_stock_alerts/email/default_available"
 )
 
 # ALLEGRO_VIRTUAL_PRODUCT

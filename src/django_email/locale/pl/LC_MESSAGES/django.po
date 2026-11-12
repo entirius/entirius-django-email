@@ -443,3 +443,36 @@ msgstr "gratis"
 
 msgid "SKU"
 msgstr "SKU"
+
+msgid "Stock alerts — request confirmation"
+msgstr "Powiadomienia o dostępności — potwierdzenie zapisu"
+
+msgid "Stock alerts — back in stock"
+msgstr "Powiadomienia o dostępności — produkt znów dostępny"
+
+msgid "View the product"
+msgstr "Zobacz produkt"
+
+msgid "Cancel this alert"
+msgstr "Anuluj powiadomienie"
+
+msgid "We will let you know when <product_name> is back"
+msgstr "Damy znać, gdy <product_name> wróci do sprzedaży"
+
+msgid "You are on the list"
+msgstr "Jesteś na liście"
+
+msgid "We will send you one email when the product below can be bought again."
+msgstr "Wyślemy jedną wiadomość, gdy produkt poniżej będzie można znów kupić."
+
+msgid "<product_name> is back in stock"
+msgstr "<product_name> — znów dostępny"
+
+msgid "It is back in stock"
+msgstr "Produkt jest znów dostępny"
+
+msgid "The product you have been waiting for can be bought again."
+msgstr "Produkt, na który czekasz, można znów kupić."
+
+msgid "Quantities are limited and other people waiting for it have been told too."
+msgstr "Liczba sztuk jest ograniczona, a wiadomość dostały też inne osoby, które na niego czekały."

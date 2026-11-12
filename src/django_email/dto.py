@@ -108,3 +108,16 @@ class OrderCanceledData:
     items: list[OrderItemRow]
     total: str
     was_paid: bool
+
+
+@dataclass(frozen=True)
+class StockAlertData:
+    """One back-in-stock email; `price` preformatted ("129.00"), `None` fields leave their row out."""
+
+    product_name: str
+    variant_line: str | None
+    image_url: str | None
+    price: str | None
+    currency: str | None
+    product_url: str
+    cancel_url: str

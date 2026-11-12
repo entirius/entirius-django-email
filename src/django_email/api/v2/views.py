@@ -32,6 +32,8 @@ from django_email.schemas.requests.templates import (
     ContactFormsSubmissionUpdateRequest,
     LoyaltyCouponConfirmationUpdateRequest,
     ReturnsReturnConfirmationUpdateRequest,
+    StockAlertsAvailableUpdateRequest,
+    StockAlertsSignupUpdateRequest,
     TemplatePreviewQuery,
 )
 from django_email.schemas.responses.channel import ChannelListResponse, ChannelResponse
@@ -49,6 +51,8 @@ from django_email.schemas.responses.templates import (
     ContactFormsSubmissionResponse,
     LoyaltyCouponConfirmationResponse,
     ReturnsReturnConfirmationResponse,
+    StockAlertsAvailableResponse,
+    StockAlertsSignupResponse,
     TemplateListResponse,
     TemplatePreviewResponse,
 )
@@ -68,6 +72,8 @@ EMAIL_TYPE_RESPONSE_SCHEMAS: dict[str, type] = {
     "contact-forms-booking-confirmation": ContactFormsBookingConfirmationResponse,
     "contact-forms-booking-admin-notification": ContactFormsBookingAdminNotificationResponse,
     "contact-forms-submission": ContactFormsSubmissionResponse,
+    "stock-alerts-signup": StockAlertsSignupResponse,
+    "stock-alerts-available": StockAlertsAvailableResponse,
 }
 
 EMAIL_TYPE_UPDATE_SCHEMAS: dict[str, type] = {
@@ -83,6 +89,8 @@ EMAIL_TYPE_UPDATE_SCHEMAS: dict[str, type] = {
     "contact-forms-booking-confirmation": ContactFormsBookingConfirmationUpdateRequest,
     "contact-forms-booking-admin-notification": ContactFormsBookingAdminNotificationUpdateRequest,
     "contact-forms-submission": ContactFormsSubmissionUpdateRequest,
+    "stock-alerts-signup": StockAlertsSignupUpdateRequest,
+    "stock-alerts-available": StockAlertsAvailableUpdateRequest,
 }
 
 

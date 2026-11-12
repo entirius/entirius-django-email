@@ -32,8 +32,8 @@ with an admin API and ready-made email services for platform flows.
   `allegro/`, `agreements/`.
 - `service/` — `EmailService` abstract base + concrete implementations per flow
   (new account, reset password, virtual product, coupon confirmation, return confirmation,
-  newsletter signup, order confirmation, order canceled). Order emails take `dto.py` data objects (never checkout
-  models) and expose `render(data) -> (subject, text, html)`, shared by `send` and the admin preview.
+  newsletter signup, order confirmation, order canceled, back-in-stock signup and alert). Order and back-in-stock
+  emails take `dto.py` data objects (never checkout or stock-alerts models) and expose `render(data) -> (subject, text, html)`, shared by `send` and the admin preview.
 - `services/` — API service layer: channel, lang-config and template services.
 - `api/v2/` — admin API (JWT + IsAdminUser; read + update only) under `api/email/v2/admin/`.
 - `services/samples.py` — synthetic order data for the admin preview (`templates/<slug>/preview/`) and `test-email`;
@@ -67,6 +67,7 @@ Read in `src/django_email/settings.py`; the `*_EMAIL_TEMPLATE_PATH` settings (on
 | `DEFAULT_FROM_EMAIL` | `None` | Global sender, used when the channel sets none |
 | `EMAIL_ADMIN_API_ENABLED` | `True` | `False` leaves the admin API unmounted and its DRF / pydantic imports untouched |
 | `EMAIL_SMTP_CONFIGURATION_CHANNELS` | `None` | Per-channel SMTP settings keyed by channel idx |
+| `EMAIL_MEDIA_BASE_URL` | `None` | Origin for relative media paths in emails (`urls_helper.absolute_media_url`); unset = no relative pictures |
 
 ## Gotchas
 

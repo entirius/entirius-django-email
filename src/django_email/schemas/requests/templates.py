@@ -140,6 +140,23 @@ class CheckoutOrderConfirmationUpdateRequest(BaseModel):
     help: str | None = Field(None, description="Help/support text")
 
 
+class StockAlertsSignupUpdateRequest(BaseModel):
+    signup_subject: str | None = Field(None, description="Email subject; <product_name> is replaced", max_length=256)
+    signup_heading: str | None = Field(None, description="H1 heading", max_length=256)
+    signup_text: str | None = Field(None, description="Paragraph under the heading", max_length=_COPY_MAX)
+    button_label: str | None = Field(None, description="Label of the product button (both emails)", max_length=256)
+    cancel_label: str | None = Field(None, description="Label of the cancel link (both emails)", max_length=256)
+
+
+class StockAlertsAvailableUpdateRequest(BaseModel):
+    available_subject: str | None = Field(None, description="Email subject; <product_name> is replaced", max_length=256)
+    available_heading: str | None = Field(None, description="H1 heading", max_length=256)
+    available_text: str | None = Field(None, description="Paragraph under the heading", max_length=_COPY_MAX)
+    limited_note: str | None = Field(None, description="Note under the product button", max_length=_COPY_MAX)
+    button_label: str | None = Field(None, description="Label of the product button (both emails)", max_length=256)
+    cancel_label: str | None = Field(None, description="Label of the cancel link (both emails)", max_length=256)
+
+
 class CheckoutOrderCanceledUpdateRequest(BaseModel):
     subject: str | None = Field(None, description="Email subject; <order_number> is replaced", max_length=256)
     preheader: str | None = Field(None, description="Inbox preview text", max_length=256)

@@ -236,6 +236,39 @@ class CheckoutOrderCanceledResponse(BaseModel):
     help: str | None = Field(None, description="Help/support text")
 
 
+class StockAlertsSignupResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    pk: int = Field(description="Primary key", examples=[1])
+    channel_id: int = Field(description="Channel FK", examples=[1])
+    language_id: int | None = Field(None, description="Language FK", examples=[1])
+    signup_subject: str | None = Field(
+        None,
+        description="Email subject; <product_name> is replaced",
+        examples=["We will let you know when <product_name> is back"],
+    )
+    signup_heading: str | None = Field(None, description="H1 heading")
+    signup_text: str | None = Field(None, description="Paragraph under the heading")
+    button_label: str | None = Field(None, description="Label of the product button (both emails)")
+    cancel_label: str | None = Field(None, description="Label of the cancel link (both emails)")
+
+
+class StockAlertsAvailableResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    pk: int = Field(description="Primary key", examples=[1])
+    channel_id: int = Field(description="Channel FK", examples=[1])
+    language_id: int | None = Field(None, description="Language FK", examples=[1])
+    available_subject: str | None = Field(
+        None, description="Email subject; <product_name> is replaced", examples=["<product_name> is back in stock"]
+    )
+    available_heading: str | None = Field(None, description="H1 heading")
+    available_text: str | None = Field(None, description="Paragraph under the heading")
+    limited_note: str | None = Field(None, description="Note under the product button")
+    button_label: str | None = Field(None, description="Label of the product button (both emails)")
+    cancel_label: str | None = Field(None, description="Label of the cancel link (both emails)")
+
+
 class TemplatePreviewResponse(BaseModel):
     subject: str = Field(description="Rendered subject", examples=["Order SAMPLE-1001 — confirmation"])
     html: str = Field(description="Rendered HTML part")

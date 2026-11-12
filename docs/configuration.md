@@ -21,6 +21,9 @@ description: "Email settings, SMTP configuration, template paths, Mailpit dev se
 | `NEWSLETTER_SIGNUP_EMAIL_TEMPLATE_PATH` | `"django_agreements/email/default_newsletter_signup"` | Template path for newsletter signup confirmation emails. |
 | `ORDER_CONFIRMATION_EMAIL_TEMPLATE_PATH` | `"django_checkout/email/default_order_confirmation"` | Template path for order confirmation emails. |
 | `ORDER_CANCELED_EMAIL_TEMPLATE_PATH` | `"django_checkout/email/default_order_canceled"` | Template path for order cancellation emails. |
+| `STOCK_ALERT_SIGNUP_EMAIL_TEMPLATE_PATH` | `"django_stock_alerts/email/default_signup"` | Template path for the back-in-stock request confirmation. |
+| `STOCK_ALERT_AVAILABLE_EMAIL_TEMPLATE_PATH` | `"django_stock_alerts/email/default_available"` | Template path for the back-in-stock alert. |
+| `EMAIL_MEDIA_BASE_URL` | `None` | Origin a relative media path is joined with for email pictures (`django_email.urls_helper.absolute_media_url`), e.g. `"https://api.shop.example"` for `/media/...` paths. Unset: a relative picture is left out of the email (a mail client cannot resolve it). |
 
 ## Per-Channel SMTP
 
@@ -110,6 +113,8 @@ Supported types:
 | `newsletter_signup` | `NewsletterSignupEmail` |
 | `order_confirmation` | `OrderConfirmationEmail` (sample `transfer` order) |
 | `order_canceled` | `OrderCanceledEmail` (sample paid order) |
+| `stock_alert_signup` | `StockAlertSignupEmail` (sample product) |
+| `stock_alert_available` | `StockAlertAvailableEmail` (sample product) |
 
 Example:
 

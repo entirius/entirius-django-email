@@ -53,6 +53,10 @@ The `<slug>` path parameter maps to email type models:
 | `newsletter-signup` | `AgreementsNewsletterSignup` | Newsletter subscription confirmation |
 | `checkout-order-confirmation` | `CheckoutOrderConfirmation` | Order confirmation |
 | `checkout-order-canceled` | `CheckoutOrderCanceled` | Order cancellation |
+| `stock-alerts-signup` | `StockAlertsEmail` | Back-in-stock request confirmation: `signup_*`, `button_label`, `cancel_label` |
+| `stock-alerts-available` | `StockAlertsEmail` | Back-in-stock alert: `available_*`, `limited_note`, `button_label`, `cancel_label` |
+
+Both stock-alert slugs read and write the same row; each exposes only its own email's fields (the two labels are shared).
 
 ## Preview
 

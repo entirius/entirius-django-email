@@ -23,6 +23,7 @@ from django_email.models import (
     ContactFormsSubmission,
     LoyaltyCouponConfirmation,
     ReturnsReturnConfirmation,
+    StockAlertsEmail,
 )
 from django_email.service.checkout.order_canceled import OrderCanceledEmail
 from django_email.service.checkout.order_confirmation import OrderConfirmationEmail
@@ -42,6 +43,9 @@ EMAIL_TYPE_MODELS: dict[str, type] = {
     "contact-forms-booking-confirmation": ContactFormsBookingConfirmation,
     "contact-forms-booking-admin-notification": ContactFormsBookingAdminNotification,
     "contact-forms-submission": ContactFormsSubmission,
+    # One row holds both emails; the API schemas of each slug expose only that email's fields.
+    "stock-alerts-signup": StockAlertsEmail,
+    "stock-alerts-available": StockAlertsEmail,
 }
 
 

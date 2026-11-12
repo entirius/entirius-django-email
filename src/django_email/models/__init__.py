@@ -15,3 +15,4 @@ from django_email.models.contact_forms.contact_form_submission import ContactFor
 from django_email.models.lang_channel_config import LangChannelConfig
 from django_email.models.loyalty.coupon_confirmation import LoyaltyCouponConfirmation
 from django_email.models.returns.return_confirmation import ReturnsReturnConfirmation
+from django_email.models.stock_alerts.stock_alerts import StockAlertsEmail

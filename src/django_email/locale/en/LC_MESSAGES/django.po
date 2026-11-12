@@ -437,3 +437,36 @@ msgstr "gift"
 
 msgid "SKU"
 msgstr "SKU"
+
+msgid "Stock alerts — request confirmation"
+msgstr "Stock alerts — request confirmation"
+
+msgid "Stock alerts — back in stock"
+msgstr "Stock alerts — back in stock"
+
+msgid "View the product"
+msgstr "View the product"
+
+msgid "Cancel this alert"
+msgstr "Cancel this alert"
+
+msgid "We will let you know when <product_name> is back"
+msgstr "We will let you know when <product_name> is back"
+
+msgid "You are on the list"
+msgstr "You are on the list"
+
+msgid "We will send you one email when the product below can be bought again."
+msgstr "We will send you one email when the product below can be bought again."
+
+msgid "<product_name> is back in stock"
+msgstr "<product_name> is back in stock"
+
+msgid "It is back in stock"
+msgstr "It is back in stock"
+
+msgid "The product you have been waiting for can be bought again."
+msgstr "The product you have been waiting for can be bought again."
+
+msgid "Quantities are limited and other people waiting for it have been told too."
+msgstr "Quantities are limited and other people waiting for it have been told too."

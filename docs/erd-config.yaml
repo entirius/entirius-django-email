@@ -18,3 +18,4 @@ groups:
       - AgreementsNewsletterSignup
       - CheckoutOrderConfirmation
       - CheckoutOrderCanceled
+      - StockAlertsEmail
