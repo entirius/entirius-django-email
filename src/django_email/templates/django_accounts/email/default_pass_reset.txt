@@ -1,11 +1,7 @@
-{% load i18n %}
+{% extends 'base/layout.txt' %}{% block content %}{{ welcome }}
 
-{{ welcome }}
-
-{% if reset_button %}
-    {{ reset_button }}
-{% else %}
-    {{ confirmation_link }}
-{% endif %}
+{% if reset_button %}{{ reset_button }}
+{% endif %}{{ confirmation_link }}
 
 {{ help }}
+{% endblock %}
