@@ -2,7 +2,7 @@
 
 {{ text }}
 
-{% include 'django_stock_alerts/email/product_card.txt' %}
+{% include 'django_stock_alerts/email/partials/product_card.txt' %}
 {{ limited_note }}
 
 {{ cancel_label }}: {{ data.cancel_url }}

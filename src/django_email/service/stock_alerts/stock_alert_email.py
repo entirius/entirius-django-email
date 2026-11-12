@@ -7,8 +7,7 @@ in `List-Unsubscribe`."""
 
 from django_email.dto import StockAlertData
 from django_email.models import StockAlertsEmail
-from django_email.service import EmailService
-from django_email.service.checkout.order_email import font_stack
+from django_email.service import EmailService, font_stack
 from django_email.template import EmailTemplate
 
 PRODUCT_NAME_PLACEHOLDER = "<product_name>"
