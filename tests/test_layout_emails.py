@@ -15,6 +15,7 @@ from django.core import mail
 from django.core.management import call_command
 from django.template.loader import render_to_string
 
+from django_email.models import CheckoutVirtualProduct
 from django_email.service.checkout.invoice import InvoiceEmail
 
 from .email_cases import CASES, LANGUAGES, html_part, make_channel, send_case, visible_chunks
@@ -116,11 +117,28 @@ def test_preheader_only_on_customer_emails(channel, tmp_path, case):
 
 
 def test_preheader_string_is_translated(channel, tmp_path):
-    invoice = next(case for case in CASES if case.name == "invoice")
-
-    html = html_part(send_case(invoice, channel, "pl", tmp_path))
+    html = html_part(send_case(case_named("invoice"), channel, "pl", tmp_path))
 
     assert PREHEADER.search(html).group(1).strip() == "Faktura jest w załączniku."
+
+
+def case_named(name: str):
+    return next(case for case in CASES if case.name == name)
+
+
+def test_virtual_product_without_key_names_leaks_no_none(channel, tmp_path):
+    CheckoutVirtualProduct.objects.update(key_name=None, additional_key_name=None)
+
+    message = send_case(case_named("virtual_product"), channel, "en", tmp_path)
+
+    assert "None" not in html_part(message) and "None" not in message.body
+
+
+@pytest.mark.parametrize("name", ["booking_confirmation", "contact_form_submission"])
+def test_free_text_values_may_wrap(channel, tmp_path, name):
+    html = html_part(send_case(case_named(name), channel, "en", tmp_path))
+
+    assert "white-space: nowrap" not in html
 
 
 def test_no_email_template_carries_its_own_document():

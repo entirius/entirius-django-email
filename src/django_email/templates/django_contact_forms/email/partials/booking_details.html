@@ -5,10 +5,10 @@
     <td valign="top" style="padding: 4px 8px 4px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px; color: {{ main_text_clr|default:'#141414' }};">{{ label_datetime|default:datetime_default }}</td>
     <td align="right" style="padding: 4px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px; color: {{ main_text_clr|default:'#141414' }};">{% if meeting_start %}{{ meeting_start|date:"l, j F Y" }}<br>{{ meeting_start|date:"H:i" }} – {{ meeting_end|date:"H:i" }} ({{ timezone }}){% endif %}</td>
   </tr>
-  {% if show_name and booker_name %}{% include 'base/partials/summary_row.html' with label=label_name|default:name_default amount=booker_name currency="" strong=False %}{% endif %}
-  {% include 'base/partials/summary_row.html' with label=label_email|default:email_default amount=booker_email currency="" strong=False %}
-  {% if booker_phone %}{% include 'base/partials/summary_row.html' with label=label_phone|default:phone_default amount=booker_phone currency="" strong=False %}{% endif %}
-  {% if booker_company %}{% include 'base/partials/summary_row.html' with label=label_company|default:company_default amount=booker_company currency="" strong=False %}{% endif %}
+  {% if show_name and booker_name %}{% include 'base/partials/summary_row.html' with label=label_name|default:name_default amount=booker_name currency="" strong=False wrap=True %}{% endif %}
+  {% include 'base/partials/summary_row.html' with label=label_email|default:email_default amount=booker_email currency="" strong=False wrap=True %}
+  {% if booker_phone %}{% include 'base/partials/summary_row.html' with label=label_phone|default:phone_default amount=booker_phone currency="" strong=False wrap=True %}{% endif %}
+  {% if booker_company %}{% include 'base/partials/summary_row.html' with label=label_company|default:company_default amount=booker_company currency="" strong=False wrap=True %}{% endif %}
 </table>
 {% if booker_message %}<p style="margin: 12px 0 0 0;"><strong>{% if label_message %}{{ label_message }}{% else %}{% trans "Message" %}{% endif %}</strong><br>{{ booker_message|linebreaksbr }}</p>{% endif %}
 {% if meet_link %}<p style="margin: 16px 0 0 0;"><strong>{% if label_video %}{{ label_video }}{% else %}{% trans "Video call" %}{% endif %}:</strong> <a href="{{ meet_link }}" target="_blank" style="color: {{ brand_text_clr|default:'#404040' }};">{{ meet_link }}</a></p>{% endif %}

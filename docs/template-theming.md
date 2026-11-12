@@ -93,7 +93,7 @@ Partials in `base/partials/`:
 | Partial | Parameters |
 |---|---|
 | `item_row.html` / `item_row.txt` | `item` (`OrderItemRow`), `currency` — name, variant line, SKU on the left; quantity × price and total on the right; no picture |
-| `summary_row.html` | `label`, `amount`, `currency`, `strong` — one `<tr>` of a totals table |
+| `summary_row.html` | `label`, `amount`, `currency`, `strong`, `wrap` — one `<tr>` of a totals or key-value table; the value does not wrap unless `wrap` (free text such as an email address or a company name) |
 | `box.html` | `heading`, `rows` (label / value pairs; a label ending in `:` gets no second one), `body_html` (sanitised by the service), `note` — bordered note for codes and highlighted values |
 | `button.html` | `url`, `label` — a padded table cell with a link ("bulletproof", no VML) |
 

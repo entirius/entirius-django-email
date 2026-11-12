@@ -29,8 +29,10 @@
   `send_email` takes `attachments` (`(filename, content, mimetype)`), `send_email_with_attachments` and
   `send_email_with_bytes_attachment` take the text part as `message` and go through it.
 - `EmailService.channel_context()`: channel variables plus `language` and `font_stack`, the context `base/layout`
-  needs; `font_stack` and `SYSTEM_FONT_STACK` moved to `django_email.service`.
-- `base/partials/box.html` adds no second colon to a label that already ends in one.
+  needs; `font_stack` and `SYSTEM_FONT_STACK` live in `django_email.service`.
+- `base/partials/box.html` adds no second colon to a label that already ends in one; `summary_row.html` takes `wrap`
+  for free-text values (contact and booking details).
+- Virtual product copy models with an empty key name no longer render the label "None".
 - BCC selection: the three voucher types (`VOUCHER_ISSUED_ON_PURCHASE`, `VOUCHER_ISSUED_BY_ADMIN`, `VOUCHER_RESEND`)
   and the two order types are in `EMAIL_TYPE_CHOICES`, so their BCC switch can be set.
 

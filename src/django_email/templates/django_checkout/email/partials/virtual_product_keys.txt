@@ -1,5 +1,5 @@
 {{ products_copy }}
-{% for product, rows in product_keys %}{{ product.name }}: {% if rows %}{% for label, value in rows %}{% if not forloop.first %} | {% endif %}{{ label }}: {{ value }}{% endfor %}{% else %}{{ product.key }}{% endif %}
+{% for product, rows in product_keys %}{{ product.name }}: {% if rows %}{% for label, value in rows %}{% if not forloop.first %} | {% endif %}{{ label }}{% if label|last != ":" %}:{% endif %} {{ value }}{% endfor %}{% else %}{{ product.key }}{% endif %}
 {% endfor %}{% if instructions %}
 {{ instructions_copy }}
 {% for instruction in instructions %}{{ instruction.name }}
