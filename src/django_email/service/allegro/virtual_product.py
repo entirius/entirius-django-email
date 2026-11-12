@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django_email.dto import DTO
 from django_email.models import AllegroVirtualProduct
 from django_email.service import EmailService
+from django_email.service.checkout.virtual_product import key_rows
 from django_email.template import EmailTemplate
 
 
@@ -47,6 +48,7 @@ class VirtualProductEmail(EmailService):
         if self.model:
             default_context.update(self.model.subject_as_dict(order_id))
             default_context.update(self.model.variables_as_dict(username, order_id))
+        default_context["product_keys"] = key_rows(products, default_context)
         return default_context
 
     def send(
