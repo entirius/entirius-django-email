@@ -110,6 +110,10 @@ Supported types:
 | `newsletter_signup` | `NewsletterSignupEmail` |
 | `order_confirmation` | `OrderConfirmationEmail` (sample `transfer` order) |
 | `order_canceled` | `OrderCanceledEmail` (sample paid order) |
+| `invoice` | `InvoiceEmail` (a one-line sample PDF attached) |
+| `voucher_issued_by_admin`, `voucher_issued_on_purchase`, `voucher_resend` | the voucher email services (sample code and PIN) |
+| `booking_confirmation`, `booking_admin_notification` | the booking email services (sample booking) |
+| `contact_form_client_copy`, `contact_form_submission` | the contact-form email services (sample submission) |
 
 Example:
 

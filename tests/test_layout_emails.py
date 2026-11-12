@@ -6,15 +6,20 @@
 
 import json
 import re
+from importlib import import_module
+from io import StringIO
 from pathlib import Path
 
 import pytest
+from django.core import mail
+from django.core.management import call_command
 from django.template.loader import render_to_string
 
 from django_email.service.checkout.invoice import InvoiceEmail
 
 from .email_cases import CASES, LANGUAGES, html_part, make_channel, send_case, visible_chunks
 
+SAMPLE_SENDS = import_module("django_email.management.commands.test-email").SAMPLE_SENDS
 TEMPLATES_DIR = Path(__file__).parents[1] / "src" / "django_email" / "templates"
 WORDING = json.loads((Path(__file__).parent / "fixtures" / "wording_snapshot.json").read_text())
 PREHEADER = re.compile(r'<span style="display: none;[^>]*>(.*?)&#847;', re.S)
@@ -126,3 +131,11 @@ def test_no_email_template_carries_its_own_document():
     assert [path.name for path in templates if "extends 'base/layout.html'" not in path.read_text()] == []
     texts = sorted(TEMPLATES_DIR.glob("django_*/email/*.txt"))
     assert [path.name for path in texts if "extends 'base/layout.txt'" not in path.read_text()] == []
+
+
+@pytest.mark.parametrize("email_type", sorted(SAMPLE_SENDS))
+def test_test_email_command_sends_the_type(channel, email_type):
+    call_command("test-email", channel.idx, "client@example.com", email_type, "--lang", "pl", stdout=StringIO())
+
+    assert len(mail.outbox) == 1
+    assert mail.outbox[0].alternatives[0][1] == "text/html"
