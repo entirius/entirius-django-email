@@ -12,6 +12,19 @@ from django_email.service import EmailService
 from django_email.template import EmailTemplate
 
 
+def key_rows(products: list, ctx: dict) -> list[tuple[object, list[tuple[str, str]]]]:
+    """Each product with its code box rows: the labelled key pair when it has an additional key, none otherwise."""
+    return [
+        (
+            product,
+            [(ctx.get("key_name", ""), product.key), (ctx.get("additional_key_name", ""), product.additional_key)]
+            if product.additional_key
+            else [],
+        )
+        for product in products
+    ]
+
+
 class VirtualProductEmail(EmailService):
     EMAIL_NAME = "ORDER_VIRTUAL_COMPLETE"
     model: CheckoutVirtualProduct
@@ -39,6 +52,7 @@ class VirtualProductEmail(EmailService):
         if self.model:
             default_context.update(self.model.subject_as_dict(order_id))
             default_context.update(self.model.variables_as_dict(username, order_id))
+        default_context["product_keys"] = key_rows(products, default_context)
         return default_context
 
     def send(

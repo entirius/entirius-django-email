@@ -27,7 +27,9 @@ class InvoiceEmail(EmailService):
 
     def send(self, email: list[str], username: str, order_id: str, invoice_pdf: bytes, invoice_filename: str) -> None:
         context = self.prepare_context(username, order_id)
-        _, html_message = EmailTemplate(template=EmailTemplate.TemplateList.CHECKOUT_INVOICE, context=context).render()
+        message, html_message = EmailTemplate(
+            template=EmailTemplate.TemplateList.CHECKOUT_INVOICE, context=context
+        ).render()
 
         self.domain.send_email_with_bytes_attachment(
             subject=context["subject"],
@@ -36,4 +38,5 @@ class InvoiceEmail(EmailService):
             attachment_content=invoice_pdf,
             attachment_filename=invoice_filename,
             attachment_mimetype="application/pdf",
+            message=message,
         )

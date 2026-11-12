@@ -443,3 +443,6 @@ msgstr "gratis"
 
 msgid "SKU"
 msgstr "SKU"
+
+msgid "Your invoice is attached."
+msgstr "Faktura jest w załączniku."

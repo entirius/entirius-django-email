@@ -437,3 +437,6 @@ msgstr "gift"
 
 msgid "SKU"
 msgstr "SKU"
+
+msgid "Your invoice is attached."
+msgstr "Your invoice is attached."
