@@ -90,4 +90,5 @@ class ReturnConfirmationEmail(EmailService):
             recipient_list=email,
             html_message=html_message,
             attachments=attachments,
+            message=message,
         )
