@@ -24,6 +24,8 @@ from django_email.service.contact_forms.contact_form_client_copy import ContactF
 from django_email.service.contact_forms.contact_form_submission import ContactFormSubmissionEmail
 from django_email.service.loyalty.coupon_confirmation import CouponConfirmationEmail
 from django_email.service.returns.return_confirmation import ReturnConfirmationEmail
+from django_email.service.stock_alerts.available import StockAlertAvailableEmail
+from django_email.service.stock_alerts.signup import StockAlertSignupEmail
 from django_email.services import samples
 
 VOUCHER = {
@@ -75,7 +77,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "type",
             type=str,
-            help="new_account, reset_password, coupon_confirmation, return_confirmation, virtual_product, allegro_virtual_product, newsletter_signup, order_confirmation, order_canceled, "
+            help="new_account, reset_password, coupon_confirmation, return_confirmation, virtual_product, allegro_virtual_product, newsletter_signup, order_confirmation, order_canceled, stock_alert_signup, stock_alert_available, "
             + ", ".join(SAMPLE_SENDS),
         )
         parser.add_argument("--lang", type=str, help="email language in iso2", default="pl")
@@ -167,6 +169,14 @@ class Command(BaseCommand):
             case "order_canceled":
                 OrderCanceledEmail(language=lang, channel_idx=channel_idx).send(
                     email=[to], data=samples.order_canceled("paid")
+                )
+            case "stock_alert_signup":
+                StockAlertSignupEmail(language=lang, channel_idx=channel_idx).send(
+                    email=[to], data=samples.stock_alert()
+                )
+            case "stock_alert_available":
+                StockAlertAvailableEmail(language=lang, channel_idx=channel_idx).send(
+                    email=[to], data=samples.stock_alert()
                 )
             case _:
                 self.stdout.write(self.style.ERROR("Invalid email type"))

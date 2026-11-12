@@ -25,6 +25,8 @@ EMAIL_TYPE_CHOICES: list[tuple[str, str]] = [
     ("VOUCHER_RESEND", _("Checkout — voucher resent")),
     ("COUPON_CONFIRMATION", _("Loyalty — coupon confirmation")),
     ("RETURN_CONFIRMATION", _("Returns — return confirmation")),
+    ("STOCK_ALERT_SIGNUP", _("Stock alerts — request confirmation")),
+    ("STOCK_ALERT_AVAILABLE", _("Stock alerts — back in stock")),
     ("ALLEGRO_ORDER_VIRTUAL_COMPLETE", _("Allegro — virtual product")),
     ("NEWSLETTER_SIGNUP_CONFIRMATION", _("Agreements — newsletter signup")),
     ("BOOKING_CONFIRMATION", _("Contact forms — booking confirmation")),

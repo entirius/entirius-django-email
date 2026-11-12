@@ -1,0 +1,8 @@
+{% extends 'base/layout.html' %}
+{% block preheader %}{{ text }}{% endblock %}
+{% block content %}
+<h1 style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; font-weight: bold;">{{ heading }}</h1>
+<p style="margin: 0 0 16px 0;">{{ text }}</p>
+{% include 'django_stock_alerts/email/product_card.html' %}
+<p style="margin: 16px 0 0 0; font-size: 14px; line-height: 20px;">{{ limited_note }}</p>
+{% endblock %}

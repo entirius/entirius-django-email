@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Synthetic order data for the admin preview and the `test-email` command."""
+"""Synthetic order and back-in-stock data for the admin preview and the `test-email` command."""
 
 from datetime import UTC, datetime
 
@@ -15,6 +15,7 @@ from django_email.dto import (
     OrderPart,
     PaymentBlock,
     PickupPoint,
+    StockAlertData,
     TotalsBlock,
 )
 
@@ -97,4 +98,16 @@ def order_canceled(variant: str) -> OrderCanceledData:
         items=_ITEMS,
         total="173.00",
         was_paid=variant == "paid",
+    )
+
+
+def stock_alert() -> StockAlertData:
+    return StockAlertData(
+        product_name="Linen shirt",
+        variant_line="Size: M",
+        image_url="https://example.com/media/sample-shirt.jpg",
+        price="129.00",
+        currency="PLN",
+        product_url="https://example.com/pl/product/linen-shirt?variant=SAMPLE-SHIRT-M",
+        cancel_url="https://example.com/pl/stock-alert/cancel?token=sample",
     )

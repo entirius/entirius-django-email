@@ -32,6 +32,8 @@ sidebar:
 | Contact Form Submission | `ContactFormsSubmission` | `ContactFormSubmissionEmail` | django-contact-forms |
 | Order Confirmation | `CheckoutOrderConfirmation` | `OrderConfirmationEmail` | django-checkout |
 | Order Canceled | `CheckoutOrderCanceled` | `OrderCanceledEmail` | django-checkout |
+| Back-in-stock Request | `StockAlertsEmail` | `StockAlertSignupEmail` | django-stock-alerts |
+| Back-in-stock Alert | `StockAlertsEmail` | `StockAlertAvailableEmail` | django-stock-alerts |
 
 ## Order Emails
 
@@ -66,6 +68,23 @@ shared layout (`base/layout.html`, see [Template Theming](./template-theming/)) 
 
 Every other email type is built on the same layout and sent the same way: one multipart message with a text part and
 the HTML, attachments (invoice PDF, return documents, contact-form files) on the same message.
+
+## Back-in-stock Emails
+
+`StockAlertSignupEmail` (`EMAIL_NAME = "STOCK_ALERT_SIGNUP"`) confirms a saved request; `StockAlertAvailableEmail`
+(`"STOCK_ALERT_AVAILABLE"`) tells the person the variant can be bought again. Both take
+`django_email.dto.StockAlertData` (`product_name`, `variant_line`, `image_url`, `price`, `currency`, `product_url`,
+`cancel_url`; `None` leaves the picture, variant or price row out) and expose `render(data)` and `send(email, data)`.
+
+The product card puts the picture (240 px) on its own row above the name, so it stays large on a phone; the button
+links `product_url`. The cancel link is rendered by the shared footer as its unsubscribe link (label `cancel_label`)
+and sent as `List-Unsubscribe: <cancel_url>`; there is no `List-Unsubscribe-Post`, because the cancel link opens a
+page, not a one-click POST endpoint. Pictures must be absolute: `urls_helper.absolute_media_url(path)` joins a
+relative media path with `EMAIL_MEDIA_BASE_URL` and returns `None` when that is unset.
+
+The wording of both lives in one row, `StockAlertsEmail` (`signup_subject` / `available_subject` with
+`<product_name>`, `*_heading`, `*_text`, `limited_note`, `button_label`, `cancel_label`); an empty field falls back to
+the translated default.
 
 ## Language Resolution
 

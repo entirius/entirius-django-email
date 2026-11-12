@@ -36,6 +36,16 @@
 - BCC selection: the three voucher types (`VOUCHER_ISSUED_ON_PURCHASE`, `VOUCHER_ISSUED_BY_ADMIN`, `VOUCHER_RESEND`)
   and the two order types are in `EMAIL_TYPE_CHOICES`, so their BCC switch can be set.
 
+- **Back-in-stock emails** for django-stock-alerts: `StockAlertSignupEmail` (`STOCK_ALERT_SIGNUP`) and
+  `StockAlertAvailableEmail` (`STOCK_ALERT_AVAILABLE`) on the shared layout, PL and EN, from
+  `django_email.dto.StockAlertData`: product card with a 240 px picture row, button to the product, cancel link in the
+  footer and in a `List-Unsubscribe` header. Copy model `StockAlertsEmail` (migration `0020`, Django admin, admin API
+  slugs `stock-alerts-signup` / `stock-alerts-available`, each exposing only its email's fields); template paths
+  `STOCK_ALERT_SIGNUP_EMAIL_TEMPLATE_PATH`, `STOCK_ALERT_AVAILABLE_EMAIL_TEMPLATE_PATH`; `test-email` types
+  `stock_alert_signup`, `stock_alert_available`; both types in `EMAIL_TYPE_CHOICES` (BCC switch).
+- `django_email.urls_helper.absolute_media_url()` and the setting `EMAIL_MEDIA_BASE_URL` (default `None`): absolute
+  picture URLs for emails.
+
 ## 4.3.0 — 2026-10-27
 
 - Contact-form submission subject (`ContactFormsSubmission.subject`) understands `<contact_form_id>`, substituted with
