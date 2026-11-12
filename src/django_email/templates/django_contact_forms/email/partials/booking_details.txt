@@ -1,4 +1,4 @@
-{% load i18n %}{% if label_datetime %}{{ label_datetime }}{% else %}{% trans "Date & time" %}{% endif %}: {% if meeting_start %}{{ meeting_start|date:"l, j F Y" }} {{ meeting_start|date:"H:i" }} - {{ meeting_end|date:"H:i" }} ({{ timezone }}){% endif %}
+{% load i18n %}{% if label_datetime %}{{ label_datetime }}{% else %}{% trans "Date & time" %}{% endif %}: {% if meeting_start %}{{ meeting_start|date:"l, j F Y" }} {{ meeting_start|date:"H:i" }} – {{ meeting_end|date:"H:i" }} ({{ timezone }}){% endif %}
 {% if show_name and booker_name %}{% if label_name %}{{ label_name }}{% else %}{% trans "Name" %}{% endif %}: {{ booker_name }}
 {% endif %}{% if label_email %}{{ label_email }}{% else %}{% trans "Email" %}{% endif %}: {{ booker_email }}
 {% if booker_phone %}{% if label_phone %}{{ label_phone }}{% else %}{% trans "Phone" %}{% endif %}: {{ booker_phone }}
