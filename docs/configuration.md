@@ -19,6 +19,8 @@ description: "Email settings, SMTP configuration, template paths, Mailpit dev se
 | `VIRTUAL_PRODUCT_EMAIL_TEMPLATE_PATH` | `"django_checkout/email/default_virtual_product"` | Template path for checkout virtual product emails. |
 | `ALLEGRO_VIRTUAL_PRODUCT_EMAIL_TEMPLATE_PATH` | `"django_allegro/email/default_virtual_product"` | Template path for Allegro virtual product emails. |
 | `NEWSLETTER_SIGNUP_EMAIL_TEMPLATE_PATH` | `"django_agreements/email/default_newsletter_signup"` | Template path for newsletter signup confirmation emails. |
+| `ORDER_CONFIRMATION_EMAIL_TEMPLATE_PATH` | `"django_checkout/email/default_order_confirmation"` | Template path for order confirmation emails. |
+| `ORDER_CANCELED_EMAIL_TEMPLATE_PATH` | `"django_checkout/email/default_order_canceled"` | Template path for order cancellation emails. |
 
 ## Per-Channel SMTP
 
@@ -106,6 +108,8 @@ Supported types:
 | `virtual_product` | `VirtualProductEmail` |
 | `allegro_virtual_product` | `AllegroVirtualProductEmail` |
 | `newsletter_signup` | `NewsletterSignupEmail` |
+| `order_confirmation` | `OrderConfirmationEmail` (sample `transfer` order) |
+| `order_canceled` | `OrderCanceledEmail` (sample paid order) |
 
 Example:
 

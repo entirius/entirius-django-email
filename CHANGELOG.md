@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- **Order confirmation and cancellation emails.** `OrderConfirmationEmail` (`ORDER_CONFIRMATION`) and
+  `OrderCanceledEmail` (`ORDER_CANCELED`) render HTML and text, PL and EN, from the frozen dataclasses
+  `django_email.dto.OrderConfirmationData` / `OrderCanceledData`; a split purchase lists every part under its own order
+  number with one set of totals. `render(data)` returns `(subject, text, html)`. Payment instructions HTML is
+  sanitised with `nh3` (new dependency `nh3>=0.3`).
+- Copy models `CheckoutOrderConfirmation` and `CheckoutOrderCanceled` (migration `0019`, Django admin, admin API slugs
+  `checkout-order-confirmation` / `checkout-order-canceled`); empty fields fall back to gettext.
+- Template paths `ORDER_CONFIRMATION_EMAIL_TEMPLATE_PATH`, `ORDER_CANCELED_EMAIL_TEMPLATE_PATH`; `test-email` types
+  `order_confirmation`, `order_canceled`.
+- **Shared layout** `base/layout.html|txt` (blocks `preheader`, `content`) with partials `item_row`, `summary_row`,
+  `box`, `button`: table layout with inline styles for Gmail, Outlook and phones, `color-scheme` meta, MSO container.
+- Admin API: `GET templates/<slug>/preview/?language=&variant=` renders a type from sample data
+  (`{subject, html, text}`).
+- `EmailDomain.send_email` always sends one multipart message (text + HTML) with BCC and `extra_headers` on it; a
+  call with `extra_headers` used to send an HTML-only message without the text part. A call without HTML stays plain
+  text.
+- BCC selection: the three voucher types (`VOUCHER_ISSUED_ON_PURCHASE`, `VOUCHER_ISSUED_BY_ADMIN`, `VOUCHER_RESEND`)
+  and the two order types are in `EMAIL_TYPE_CHOICES`, so their BCC switch can be set.
+
 ## 4.3.0 — 2026-10-27
 
 - Contact-form submission subject (`ContactFormsSubmission.subject`) understands `<contact_form_id>`, substituted with

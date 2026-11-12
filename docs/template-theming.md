@@ -75,6 +75,35 @@ TEMPLATES = [
 | `header.txt` | Plain text shop name and URL |
 | `footer.txt` | Plain text footer copy |
 
+## Shared Layout
+
+New email types extend `base/layout.html` and `base/layout.txt` instead of carrying a full document each. The layout
+includes `base/header.html` and `base/footer.html`, so a brand override of those two files applies to them too.
+
+| Block | Holds |
+|---|---|
+| `preheader` | inbox preview text (hidden, followed by padding characters) |
+| `content` | the email body inside the 600 px container |
+
+Context the layout expects: `language` (the `<html lang>`), `subject` (the `<title>`), `font_stack` (channel
+`font_family` first, then a system stack — no web font is downloaded) and the channel variables.
+
+The layout is built for Gmail, Outlook and phones: nested tables with `role="presentation"`, `width` attributes and
+inline styles only (the `<style>` block holds progressive extras, the email is complete without it), an MSO
+conditional table for the container width, a fluid single column (no media queries), `color-scheme` meta for dark
+mode. No `!important`, no `div` layout, no flex or grid, no SVG.
+
+Partials in `base/partials/`:
+
+| Partial | Parameters |
+|---|---|
+| `item_row.html` / `item_row.txt` | `item` (`OrderItemRow`), `currency` — name, variant line, SKU on the left; quantity × price and total on the right; no picture |
+| `summary_row.html` | `label`, `amount`, `currency`, `strong` — one `<tr>` of a totals table |
+| `box.html` | `heading`, `rows` (label / value pairs), `body_html` (sanitised by the service), `note` — bordered note |
+| `button.html` | `url`, `label` — a padded table cell with a link ("bulletproof", no VML) |
+
+Order confirmation and cancellation use the layout; the older email types keep their own documents for now.
+
 ## Customization Points
 
 Inside `header.html`, the logo and primary color are the main targets:

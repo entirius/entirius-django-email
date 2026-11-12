@@ -16,3 +16,5 @@ groups:
       - ReturnsReturnConfirmation
       - AllegroVirtualProduct
       - AgreementsNewsletterSignup
+      - CheckoutOrderConfirmation
+      - CheckoutOrderCanceled

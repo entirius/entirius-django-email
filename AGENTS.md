@@ -32,9 +32,14 @@ with an admin API and ready-made email services for platform flows.
   `allegro/`, `agreements/`.
 - `service/` — `EmailService` abstract base + concrete implementations per flow
   (new account, reset password, virtual product, coupon confirmation, return confirmation,
-  newsletter signup).
+  newsletter signup, order confirmation, order canceled). Order emails take `dto.py` data objects (never checkout
+  models) and expose `render(data) -> (subject, text, html)`, shared by `send` and the admin preview.
 - `services/` — API service layer: channel, lang-config and template services.
 - `api/v2/` — admin API (JWT + IsAdminUser; read + update only) under `api/email/v2/admin/`.
+- `services/samples.py` — synthetic order data for the admin preview (`templates/<slug>/preview/`) and `test-email`;
+  `template_service.PREVIEWS` maps a slug to its sample builder and service.
+- `templates/base/layout.html|txt` + `templates/base/partials/` — shared email layout (blocks `preheader`,
+  `content`); new email types extend it.
 - `templates/` + `__email_brand.example/` — base templates; brand overrides resolve through
   project-level template dirs (`APP_DIRS` precedence).
 - `language.py` — `resolve_email_language()` fallback chain (requested → channel default).

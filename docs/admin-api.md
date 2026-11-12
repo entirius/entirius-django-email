@@ -34,6 +34,7 @@ Obtain a token from `/api/token/`. The authenticated user must be `is_staff` or 
 | `GET` | `channels/<idx>/templates/<slug>/` | List templates for a channel and email type |
 | `GET` | `channels/<idx>/templates/<slug>/<lang>/` | Retrieve template |
 | `PATCH` | `channels/<idx>/templates/<slug>/<lang>/` | Update template content |
+| `GET` | `templates/<slug>/preview/?language=<iso2>&variant=<variant>` | Render a type from sample data |
 
 Full interactive reference is available at `/api/docs/` (Swagger UI) when the service is running.
 
@@ -50,6 +51,23 @@ The `<slug>` path parameter maps to email type models:
 | `return-confirmation` | `ReturnsReturnConfirmation` | Return request received |
 | `allegro-virtual-product` | `AllegroVirtualProduct` | Allegro digital product delivery |
 | `newsletter-signup` | `AgreementsNewsletterSignup` | Newsletter subscription confirmation |
+| `checkout-order-confirmation` | `CheckoutOrderConfirmation` | Order confirmation |
+| `checkout-order-canceled` | `CheckoutOrderCanceled` | Order cancellation |
+
+## Preview
+
+`GET /api/email/v2/admin/<shop_idx>/templates/<slug>/preview/?language=pl&variant=<variant>` renders the email type
+from synthetic sample data (`django_email.services.samples`) with the channel's saved wording and branding, exactly as
+`send()` would, and returns `{"subject": "...", "html": "...", "text": "..."}`. `language` defaults to
+`EMAIL_DEFAULT_LANGUAGE`.
+
+| Slug | Variants |
+|---|---|
+| `checkout-order-confirmation` | `transfer`, `cod`, `paid`, `split` (two parts) |
+| `checkout-order-canceled` | `unpaid`, `paid` (with the refund note) |
+
+A slug without a preview, or an unknown `shop_idx`, answers 404; an unknown or missing variant answers 400 (v2 error
+format, error on `variant`).
 
 ## get_or_create Behavior on PATCH
 
