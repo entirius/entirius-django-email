@@ -64,6 +64,9 @@ editable per channel and language; an empty field falls back to the translated d
 shared layout (`base/layout.html`, see [Template Theming](./template-theming/)) and are sent as one multipart message
 (text + HTML); BCC follows `Channel.bcc_email_types`.
 
+Every other email type is built on the same layout and sent the same way: one multipart message with a text part and
+the HTML, attachments (invoice PDF, return documents, contact-form files) on the same message.
+
 ## Language Resolution
 
 All `EmailService` subclasses share the same language-resolution contract — documented once in `django_email.language.resolve_email_language(requested_iso2, channel)`:
@@ -90,7 +93,8 @@ Callers in django-contact-forms and django-agreements import this helper rather 
   without the token is sent as is. Without a `form_id` the token is dropped together with a `#` in front of it.
   Only the admin notification reads the token; the client copy sends its subject unchanged.
 - **Body rows.** When the context carries `form_body_rows` (objects with `label` and `value`), the submission and
-  client-copy HTML templates render one table row per field; otherwise they fall back to the single `form_body` block.
+  client-copy templates render one labelled paragraph per field (`linebreaksbr`); otherwise they fall back to the single
+  `form_body` block.
 
 ## Admin API (v2)
 

@@ -22,33 +22,29 @@ The override directory is named `__email_brand.{client}/` and lives inside the s
 ```
 {client}-volkanos/
 └── __email_brand.{client}/
-    └── django_email/
-        └── base/
-            ├── header.html
-            ├── header.txt
-            ├── footer.html
-            └── footer.txt
+    └── base/
+        ├── header.html
+        └── footer.html
 ```
 
-All email templates extend the shared base header and footer. Overriding these two files changes the visual wrapper for every email type.
+Every email template extends `base/layout.html`, which includes the shared header and footer. Overriding these two
+files changes the visual wrapper for every email type. The text part has its own short frame in `base/layout.txt`
+(shop name on top, the automatic-message line at the bottom).
 
 ## Client Setup
 
 **Step 1:** Create the override directory in the service repo:
 
 ```bash
-mkdir -p __email_brand.myclient/django_email/base/
+mkdir -p __email_brand.myclient/base/
 ```
 
 **Step 2:** Copy the default header and footer from `django-email`:
 
 ```bash
 # From inside the service repo
-cp .venv/lib/python3.11/site-packages/django_email/templates/django_email/base/header.html \
-   __email_brand.myclient/django_email/base/header.html
-cp .venv/lib/python3.11/site-packages/django_email/templates/django_email/base/footer.html \
-   __email_brand.myclient/django_email/base/footer.html
-# Repeat for .txt variants
+cp .venv/lib/python3.*/site-packages/django_email/templates/base/header.html __email_brand.myclient/base/
+cp .venv/lib/python3.*/site-packages/django_email/templates/base/footer.html __email_brand.myclient/base/
 ```
 
 **Step 3:** Add the directory to `TEMPLATES[0]['DIRS']` in `settings.py`:
@@ -72,13 +68,11 @@ TEMPLATES = [
 |------|----------------|
 | `header.html` | Logo image URL, banner background color, header link |
 | `footer.html` | Footer text, social links, brand name, unsubscribe link |
-| `header.txt` | Plain text shop name and URL |
-| `footer.txt` | Plain text footer copy |
 
 ## Shared Layout
 
-New email types extend `base/layout.html` and `base/layout.txt` instead of carrying a full document each. The layout
-includes `base/header.html` and `base/footer.html`, so a brand override of those two files applies to them too.
+Every email type extends `base/layout.html` and `base/layout.txt` instead of carrying a full document. The layout
+includes `base/header.html` and `base/footer.html`, so a brand override of those two files applies to every type.
 
 | Block | Holds |
 |---|---|
@@ -86,7 +80,8 @@ includes `base/header.html` and `base/footer.html`, so a brand override of those
 | `content` | the email body inside the 600 px container |
 
 Context the layout expects: `language` (the `<html lang>`), `subject` (the `<title>`), `font_stack` (channel
-`font_family` first, then a system stack — no web font is downloaded) and the channel variables.
+`font_family` first, then a system stack — no web font is downloaded) and the channel variables;
+`EmailService.channel_context()` returns all of them but the subject.
 
 The layout is built for Gmail, Outlook and phones: nested tables with `role="presentation"`, `width` attributes and
 inline styles only (the `<style>` block holds progressive extras, the email is complete without it), an MSO
@@ -99,10 +94,33 @@ Partials in `base/partials/`:
 |---|---|
 | `item_row.html` / `item_row.txt` | `item` (`OrderItemRow`), `currency` — name, variant line, SKU on the left; quantity × price and total on the right; no picture |
 | `summary_row.html` | `label`, `amount`, `currency`, `strong` — one `<tr>` of a totals table |
-| `box.html` | `heading`, `rows` (label / value pairs), `body_html` (sanitised by the service), `note` — bordered note |
+| `box.html` | `heading`, `rows` (label / value pairs; a label ending in `:` gets no second one), `body_html` (sanitised by the service), `note` — bordered note for codes and highlighted values |
 | `button.html` | `url`, `label` — a padded table cell with a link ("bulletproof", no VML) |
 
-Order confirmation and cancellation use the layout; the older email types keep their own documents for now.
+Partials of one app folder, shared by the templates that need them: `django_checkout/email/partials/voucher.html|txt`
+(the three voucher emails), `virtual_product_keys.html|txt` (checkout and allegro virtual products),
+`django_contact_forms/email/partials/booking_details.html|txt` and `submission_details.html|txt`.
+
+Staff emails (`booking_admin_notification`, `contact_form_submission`) leave the `preheader` block empty; the footer
+shows the unsubscribe line only when the service passes `unsubscribe_url` (the newsletter signup).
+
+### Overriding one block
+
+To change one part of one email type, override its template and extend the module's layout, replacing only the
+block you need — the header, footer, button and box styles stay shared:
+
+```django
+{# __email_brand.myclient/django_accounts/email/default_pass_reset.html #}
+{% extends 'base/layout.html' %}
+{% block preheader %}{{ welcome }}{% endblock %}
+{% block content %}
+<p style="margin: 0;">{{ welcome }}</p>
+{% include 'base/partials/button.html' with url=confirmation_link label=reset_button %}
+{% endblock %}
+```
+
+Context variables and template paths of every type are unchanged, so an existing override of a whole template keeps
+working; it just does not get the layout until it extends it.
 
 ## Customization Points
 

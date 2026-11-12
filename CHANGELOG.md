@@ -18,6 +18,19 @@
 - `EmailDomain.send_email` always sends one multipart message (text + HTML) with BCC and `extra_headers` on it; a
   call with `extra_headers` used to send an HTML-only message without the text part. A call without HTML stays plain
   text.
+- **Every email type on the shared layout.** Accounts, newsletter signup, invoice, virtual products (checkout and
+  allegro), the three voucher emails, the four contact-forms emails, loyalty coupon and return confirmation extend
+  `base/layout.html|txt`: same header, footer, button and box as the order emails, `<html lang>` of the recipient
+  (the hard-coded `lang="pl"` is gone), a one-line preheader (none on the staff emails), a text part with the same
+  content. Wording, template paths, context variables and copy models are unchanged; a brand override of
+  `base/header.html` / `base/footer.html` applies to every type. New gettext string `Your invoice is attached.` (PL,
+  EN).
+- Invoice, return confirmation and contact-form messages with files now carry a text part next to the HTML:
+  `send_email` takes `attachments` (`(filename, content, mimetype)`), `send_email_with_attachments` and
+  `send_email_with_bytes_attachment` take the text part as `message` and go through it.
+- `EmailService.channel_context()`: channel variables plus `language` and `font_stack`, the context `base/layout`
+  needs; `font_stack` and `SYSTEM_FONT_STACK` moved to `django_email.service`.
+- `base/partials/box.html` adds no second colon to a label that already ends in one.
 - BCC selection: the three voucher types (`VOUCHER_ISSUED_ON_PURCHASE`, `VOUCHER_ISSUED_BY_ADMIN`, `VOUCHER_RESEND`)
   and the two order types are in `EMAIL_TYPE_CHOICES`, so their BCC switch can be set.
 
