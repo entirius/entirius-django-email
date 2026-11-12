@@ -5,7 +5,6 @@
 import logging
 from smtplib import SMTPException, SMTPServerDisconnected
 
-from django.core import mail
 from django.core.mail import EmailMessage, EmailMultiAlternatives, get_connection
 from django_utils.api.exceptions import BadRequest
 from process_logger import ProcessLoggerMixin
@@ -60,9 +59,6 @@ class EmailDomain(ProcessLoggerMixin):
         self.exception_type = exception_type
         self.channel_idx = channel_idx
         self.channel_smtp_connection = self.get_channel_smtp_connection_if_exists()
-        self.add_send_mail = {}
-        if self.channel_smtp_connection:
-            self.add_send_mail = {"connection": self.channel_smtp_connection}
 
     def set_from_email(self, from_email: str):
         self._from_email = from_email
@@ -119,46 +115,27 @@ class EmailDomain(ProcessLoggerMixin):
         html_message: str = None,
         extra_headers: dict[str, str] | None = None,
     ):
+        """Send one multipart message: the text part, plus the HTML alternative when given.
+
+        BCC and ``extra_headers`` apply to the same message on every call.
+        """
         try:
             self.logger.add_log_param_once("subject", subject)
             self.logger.add_log_param_once("recipient_list", recipient_list)
             from_email = self.get_from_email()
             self.logger.add_log_param_once("from_email", from_email)
-            if extra_headers:
-                connection = self.channel_smtp_connection or None
-                email_msg = EmailMessage(
-                    subject=subject,
-                    body=html_message or message,
-                    from_email=from_email,
-                    to=recipient_list,
-                    bcc=self._bcc,
-                    headers=extra_headers,
-                    connection=connection,
-                )
-                email_msg.content_subtype = "html"
-                email_msg.send(fail_silently=False)
-            elif self._bcc:
-                email_msg = EmailMultiAlternatives(
-                    subject=subject,
-                    body=message,
-                    from_email=from_email,
-                    to=recipient_list,
-                    bcc=self._bcc,
-                    connection=self.channel_smtp_connection or None,
-                )
-                if html_message:
-                    email_msg.attach_alternative(html_message, "text/html")
-                email_msg.send(fail_silently=False)
-            else:
-                mail.send_mail(
-                    subject=subject,
-                    message=message,
-                    from_email=from_email,
-                    recipient_list=recipient_list,
-                    fail_silently=False,
-                    html_message=html_message,
-                    **self.add_send_mail,
-                )
+            email_msg = EmailMultiAlternatives(
+                subject=subject,
+                body=message,
+                from_email=from_email,
+                to=recipient_list,
+                bcc=self._bcc,
+                headers=extra_headers,
+                connection=self.channel_smtp_connection or None,
+            )
+            if html_message:
+                email_msg.attach_alternative(html_message, "text/html")
+            email_msg.send(fail_silently=False)
             self.logger.info(f"Email sent with subject {subject} to {str(recipient_list)}")
 
         except SMTPServerDisconnected as e:

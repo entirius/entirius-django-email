@@ -104,6 +104,38 @@ class TestDomainBcc:
         assert msg.bcc == ["admin@shop.com"]
         assert msg.extra_headers.get("List-Unsubscribe") == "<https://x.com/unsub>"
 
+    def test_send_email_is_one_multipart_message(self):
+        domain = _domain()
+        domain.send_email(subject="Hi", message="body", recipient_list=["user@x.com"], html_message="<b>body</b>")
+
+        msg = mail.outbox[0]
+        assert msg.body == "body"
+        assert msg.alternatives == [("<b>body</b>", "text/html")]
+        assert "multipart/alternative" in msg.message().get_content_type()
+
+    def test_extra_headers_keep_the_text_part(self):
+        domain = _domain()
+        domain.send_email(
+            subject="Hi",
+            message="body",
+            recipient_list=["user@x.com"],
+            html_message="<b>body</b>",
+            extra_headers={"List-Unsubscribe": "<https://x.com/unsub>"},
+        )
+
+        msg = mail.outbox[0]
+        assert msg.body == "body"
+        assert msg.alternatives == [("<b>body</b>", "text/html")]
+        assert msg.message()["List-Unsubscribe"] == "<https://x.com/unsub>"
+
+    def test_without_html_stays_plain_text(self):
+        domain = _domain()
+        domain.send_email(subject="Hi", message="body", recipient_list=["user@x.com"])
+
+        msg = mail.outbox[0]
+        assert msg.alternatives == []
+        assert msg.message().get_content_type() == "text/plain"
+
     def test_set_bcc_empty_clears_to_none(self):
         domain = _domain([])
         domain.send_email(subject="Hi", message="body", recipient_list=["user@x.com"])
