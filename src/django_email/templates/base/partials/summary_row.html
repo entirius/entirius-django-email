@@ -1,0 +1,4 @@
+<tr>
+  <td style="padding: 4px 8px 4px 0; font-family: {{ font_stack }}; font-size: {% if strong %}17px{% else %}15px{% endif %}; line-height: 22px; color: {{ main_text_clr|default:'#141414' }};">{% if strong %}<strong>{{ label }}</strong>{% else %}{{ label }}{% endif %}</td>
+  <td align="right" style="padding: 4px 0; {% if wrap %}word-break: break-word;{% else %}white-space: nowrap;{% endif %} font-family: {{ font_stack }}; font-size: {% if strong %}17px{% else %}15px{% endif %}; line-height: 22px; color: {{ main_text_clr|default:'#141414' }};">{% if strong %}<strong>{{ amount }} {{ currency }}</strong>{% else %}{{ amount }} {{ currency }}{% endif %}</td>
+</tr>

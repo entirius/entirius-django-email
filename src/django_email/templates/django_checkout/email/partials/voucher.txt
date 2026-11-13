@@ -1,0 +1,11 @@
+{% load i18n %}{{ welcome }}
+
+{% for label, value in code_rows %}{{ label }}{% if label|last != ":" %}:{% endif %} {{ value }}
+{% endfor %}
+{{ balance_label }} {{ balance }} {{ currency }}
+{{ expires_label }} {{ expires_at|date:"Y-m-d H:i" }}
+{% if issue_reason %}{% trans "Reason:" %} {{ issue_reason }}
+{% endif %}
+{{ instructions_copy }}
+
+{{ help|striptags }}

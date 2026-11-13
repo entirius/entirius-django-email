@@ -1,13 +1,9 @@
-{% load i18n %}
-
-{{ welcome }}
+{% extends 'base/layout.txt' %}{% block content %}{{ welcome }}
 
 {{ confirm_copy }}
 
-{% if confirm_button %}
-    {{ confirm_button }}
-{% else %}
-    {{ confirmation_link }}
-{% endif %}
+{% if confirm_button %}{{ confirm_button }}
+{% endif %}{{ confirmation_link }}
 
 {{ help }}
+{% endblock %}

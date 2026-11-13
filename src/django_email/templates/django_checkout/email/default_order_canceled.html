@@ -1,0 +1,25 @@
+{% extends 'base/layout.html' %}{% load i18n %}
+{% block preheader %}{{ preheader }}{% endblock %}
+{% block content %}
+<h1 style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; font-weight: bold;">{{ heading }}</h1>
+{% if data.customer_name %}<p style="margin: 0 0 8px 0;">{% blocktrans with name=data.customer_name %}Hello {{ name }},{% endblocktrans %}</p>{% endif %}
+<p style="margin: 0 0 16px 0;">{{ intro }}</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  {% trans "Order number" as number_label %}{% trans "Order date" as date_label %}
+  <tr><td style="padding: 2px 8px 2px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px;">{{ number_label }}</td><td align="right" style="padding: 2px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px;"><strong>{{ data.order_number }}</strong></td></tr>
+  <tr><td style="padding: 2px 8px 2px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px;">{{ date_label }}</td><td align="right" style="padding: 2px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px;">{{ data.placed_at|date:"Y-m-d H:i" }}</td></tr>
+</table>
+
+<h2 style="margin: 24px 0 4px 0; font-size: 18px; line-height: 24px; font-weight: bold;">{% trans "Canceled items" %}</h2>
+{% for item in data.items %}{% include 'base/partials/item_row.html' %}{% endfor %}
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 8px;">
+  {% trans "Total" as total_label %}
+  {% include 'base/partials/summary_row.html' with label=total_label amount=data.total strong=True %}
+</table>
+
+{% if data.was_paid %}<p style="margin: 16px 0 0 0;">{{ refund_note }}</p>{% endif %}
+
+<p style="margin: 24px 0 0 0; font-size: 14px; line-height: 20px;">{{ help }}</p>
+{% endblock %}

@@ -11,6 +11,7 @@ from django.utils.translation import gettext as _
 
 from django_email.models import CheckoutVoucher
 from django_email.service import EmailService
+from django_email.service.checkout.voucher import code_rows
 from django_email.template import EmailTemplate
 
 
@@ -41,10 +42,11 @@ class VoucherIssuedOnPurchaseEmailService(EmailService):
             "currency": currency,
             "voucher_id": voucher_id,
         }
-        ctx.update(self.channel.variables_as_dict(self.language))
+        ctx.update(self.channel_context())
         if self.model:
             ctx.update(self.model.subject_for(CheckoutVoucher.KIND_ISSUED_ON_PURCHASE))
             ctx.update(self.model.variables_as_dict())
+        ctx["code_rows"] = code_rows(ctx)
         return ctx
 
     def send(

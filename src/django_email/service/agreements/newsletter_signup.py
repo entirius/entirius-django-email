@@ -21,7 +21,7 @@ class NewsletterSignupEmail(EmailService):
         default_context = {"subject": self.get_subject(), "confirmation_link": confirmation_link}
         if username:
             default_context["username"] = username
-        default_context.update(self.channel.variables_as_dict(self.language))
+        default_context.update(self.channel_context())
         if self.model:
             default_context.update(self.model.subject_as_dict())
             default_context.update(self.model.variables_as_dict(username))

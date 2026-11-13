@@ -30,6 +30,61 @@ sidebar:
 | Booking Confirmation | `ContactFormsBookingConfirmation` | `BookingConfirmationEmail` | django-contact-forms |
 | Booking Admin Notification | `ContactFormsBookingAdminNotification` | `BookingAdminNotificationEmail` | django-contact-forms |
 | Contact Form Submission | `ContactFormsSubmission` | `ContactFormSubmissionEmail` | django-contact-forms |
+| Order Confirmation | `CheckoutOrderConfirmation` | `OrderConfirmationEmail` | django-checkout |
+| Order Canceled | `CheckoutOrderCanceled` | `OrderCanceledEmail` | django-checkout |
+| Back-in-stock Request | `StockAlertsEmail` | `StockAlertSignupEmail` | django-stock-alerts |
+| Back-in-stock Alert | `StockAlertsEmail` | `StockAlertAvailableEmail` | django-stock-alerts |
+
+## Order Emails
+
+`OrderConfirmationEmail` (`EMAIL_NAME = "ORDER_CONFIRMATION"`) and `OrderCanceledEmail` (`"ORDER_CANCELED"`) take plain
+data objects from `django_email.dto` — frozen dataclasses, no ORM, so the email module never imports checkout:
+
+| Object | Fields |
+|---|---|
+| `OrderConfirmationData` | `placed_at`, `currency`, `customer_name`, `parts` (`OrderPart`: `order_number`, `items`), `discounts` (`LabelAmount`), `delivery` (`DeliveryBlock`: method, price, `pickup_point` or `address_lines`), `payment` (`PaymentBlock`: `kind` `transfer` / `cod` / `online` / `other`, `is_paid`, `instructions_html`, `amount_due`, `fee`), `totals` (`TotalsBlock`), `billing_lines`, `comment` |
+| `OrderCanceledData` | `order_number`, `placed_at`, `currency`, `customer_name`, `items`, `total`, `was_paid` |
+| `OrderItemRow` | `name`, `variant_line`, `sku`, `quantity`, `unit_price`, `total_price`, `is_gift`, `sub_items` |
+
+Money arrives preformatted (`"129.00"`); the templates append the currency. A plain order has one part; a split
+purchase has one part per order and gets one confirmation listing each part under its own number, with one set of
+totals (`OrderConfirmationData.order_numbers` joins the numbers for the subject and the transfer title).
+`instructions_html` is sanitised with `nh3` (`p`, `br`, `strong`, `b`, `em`, `ul`, `ol`, `li`, `a[href]` with
+`http` / `https` / `mailto`); every other value is escaped.
+
+```python
+from django_email.service.checkout.order_confirmation import OrderConfirmationEmail
+
+service = OrderConfirmationEmail(language="pl", channel_idx="default-europe")
+subject, text, html = service.render(data)  # what send() delivers, also used by the admin preview
+service.send(email=["client@example.com"], data=data)
+```
+
+The wording (`subject` with `<order_number>`, `preheader`, `heading`, `intro`, `split_note`, `transfer_heading`,
+`transfer_note`, `cod_note`, `paid_note`, `help`; for the cancellation `refund_note` instead of the payment notes) is
+editable per channel and language; an empty field falls back to the translated default. Both types are built on the
+shared layout (`base/layout.html`, see [Template Theming](./template-theming/)) and are sent as one multipart message
+(text + HTML); BCC follows `Channel.bcc_email_types`.
+
+Every other email type is built on the same layout and sent the same way: one multipart message with a text part and
+the HTML, attachments (invoice PDF, return documents, contact-form files) on the same message.
+
+## Back-in-stock Emails
+
+`StockAlertSignupEmail` (`EMAIL_NAME = "STOCK_ALERT_SIGNUP"`) confirms a saved request; `StockAlertAvailableEmail`
+(`"STOCK_ALERT_AVAILABLE"`) tells the person the variant can be bought again. Both take
+`django_email.dto.StockAlertData` (`product_name`, `variant_line`, `image_url`, `price`, `currency`, `product_url`,
+`cancel_url`; `None` leaves the picture, variant or price row out) and expose `render(data)` and `send(email, data)`.
+
+The product card puts the picture (240 px) on its own row above the name, so it stays large on a phone; the button
+links `product_url`. The cancel link is rendered by the shared footer as its unsubscribe link (label `cancel_label`)
+and sent as `List-Unsubscribe: <cancel_url>`; there is no `List-Unsubscribe-Post`, because the cancel link opens a
+page, not a one-click POST endpoint. Pictures must be absolute: `urls_helper.absolute_media_url(path)` joins a
+relative media path with `EMAIL_MEDIA_BASE_URL` and returns `None` when that is unset.
+
+The wording of both lives in one row, `StockAlertsEmail` (`signup_subject` / `available_subject` with
+`<product_name>`, `*_heading`, `*_text`, `limited_note`, `button_label`, `cancel_label`); an empty field falls back to
+the translated default.
 
 ## Language Resolution
 
@@ -57,7 +112,8 @@ Callers in django-contact-forms and django-agreements import this helper rather 
   without the token is sent as is. Without a `form_id` the token is dropped together with a `#` in front of it.
   Only the admin notification reads the token; the client copy sends its subject unchanged.
 - **Body rows.** When the context carries `form_body_rows` (objects with `label` and `value`), the submission and
-  client-copy HTML templates render one table row per field; otherwise they fall back to the single `form_body` block.
+  client-copy templates render one labelled paragraph per field (`linebreaksbr`); otherwise they fall back to the single
+  `form_body` block.
 
 ## Admin API (v2)
 

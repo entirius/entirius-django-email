@@ -30,6 +30,16 @@ TEMPLATE_PATHS = [
     "django_allegro/email/default_virtual_product.html",
     "django_loyalty/email/default_get_coupon.html",
     "django_returns/email/default_return.html",
+    "django_checkout/email/default_order_confirmation.html",
+    "django_checkout/email/default_order_canceled.html",
+    "django_checkout/email/default_invoice.html",
+    "django_checkout/email/default_voucher_issued_by_admin.html",
+    "django_checkout/email/default_voucher_issued_on_purchase.html",
+    "django_checkout/email/default_voucher_resend.html",
+    "django_contact_forms/email/booking_admin_notification.html",
+    "django_contact_forms/email/booking_confirmation.html",
+    "django_contact_forms/email/contact_form_client_copy.html",
+    "django_contact_forms/email/contact_form_submission.html",
 ]
 
 

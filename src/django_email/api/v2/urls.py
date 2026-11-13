@@ -33,6 +33,11 @@ urlpatterns = [
         name="email-template-list",
     ),
     path(
+        "<str:shop_idx>/templates/<slug:email_type>/preview/",
+        EmailTemplateViewSet.as_view({"get": "preview"}),
+        name="email-template-preview",
+    ),
+    path(
         "<str:shop_idx>/templates/<slug:email_type>/<int:pk>/",
         EmailTemplateViewSet.as_view({"get": "retrieve", "patch": "partial_update"}),
         name="email-template-detail",

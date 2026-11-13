@@ -45,7 +45,7 @@ class ReturnConfirmationEmail(EmailService):
             "order_pretty_id": order_pretty_id,
             "shipping_address": shop_shipping_address,
         }
-        default_context.update(self.channel.variables_as_dict(self.language))
+        default_context.update(self.channel_context())
         if self.model:
             default_context.update(self.model.subject_as_dict())
             default_context.update(self.model.variables_as_dict(username, order_pretty_id, return_id))
@@ -90,4 +90,5 @@ class ReturnConfirmationEmail(EmailService):
             recipient_list=email,
             html_message=html_message,
             attachments=attachments,
+            message=message,
         )
