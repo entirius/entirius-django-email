@@ -1,18 +1,4 @@
-{% load i18n %}
-{{ welcome }}
-{{ order }}
+{% extends 'base/layout.txt' %}{% block content %}{{ welcome }}
+{{ order|striptags }}
 
-{{ products }}
-{% for product in virtual_products %}
-    {{product.name}}: {{product.key}}
-{% endfor %}
-
-{% if instructions %}
-    {{ instructions }}
-    {% for instruction in instructions %}
-        {{ instruction.name }}
-        {{ instruction.content }}
-    {% endfor %}
-{% endif %}
-
-{{ help }}
+{% include 'django_checkout/email/partials/virtual_product_keys.txt' %}{% endblock %}

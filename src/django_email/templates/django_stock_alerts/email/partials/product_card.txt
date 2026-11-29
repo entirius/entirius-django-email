@@ -1,0 +1,5 @@
+{{ data.product_name }}
+{% if data.variant_line %}{{ data.variant_line }}
+{% endif %}{% if data.price %}{{ data.price }} {{ data.currency|default:'' }}
+{% endif %}
+{{ button_label }}: {{ data.product_url }}

@@ -1,0 +1,14 @@
+{# The product a back-in-stock email is about: picture on its own row (large on a phone), name, variant, price. #}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 8px;">
+  {% if data.image_url %}<tr>
+    <td style="padding: 0 0 12px 0;"><img src="{{ data.image_url }}" width="240" alt="{{ data.product_name }}" style="display: block; width: 240px; max-width: 100%; height: auto; border: 0;"></td>
+  </tr>{% endif %}
+  <tr>
+    <td style="font-family: {{ font_stack }}; font-size: 15px; line-height: 22px; color: {{ main_text_clr|default:'#141414' }};">
+      <strong>{{ data.product_name }}</strong>
+      {% if data.variant_line %}<br><span style="font-size: 13px; line-height: 19px;">{{ data.variant_line }}</span>{% endif %}
+      {% if data.price %}<br><span>{{ data.price }} {{ data.currency|default:'' }}</span>{% endif %}
+    </td>
+  </tr>
+</table>
+{% include 'base/partials/button.html' with url=data.product_url label=button_label %}

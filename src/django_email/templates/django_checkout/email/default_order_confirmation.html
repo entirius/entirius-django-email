@@ -1,0 +1,75 @@
+{% extends 'base/layout.html' %}{% load i18n %}
+{% block preheader %}{{ preheader }}{% endblock %}
+{% block content %}
+<h1 style="margin: 0 0 12px 0; font-size: 22px; line-height: 28px; font-weight: bold;">{{ heading }}</h1>
+{% if data.customer_name %}<p style="margin: 0 0 8px 0;">{% blocktrans with name=data.customer_name %}Hello {{ name }},{% endblocktrans %}</p>{% endif %}
+<p style="margin: 0 0 16px 0;">{{ intro }}</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  {% trans "Order number" as number_label %}{% trans "Order date" as date_label %}
+  <tr><td style="padding: 2px 8px 2px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px;">{{ number_label }}</td><td align="right" style="padding: 2px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px;"><strong>{{ data.order_numbers }}</strong></td></tr>
+  <tr><td style="padding: 2px 8px 2px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px;">{{ date_label }}</td><td align="right" style="padding: 2px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px;">{{ data.placed_at|date:"Y-m-d H:i" }}</td></tr>
+</table>
+
+<h2 style="margin: 24px 0 4px 0; font-size: 18px; line-height: 24px; font-weight: bold;">{% trans "Your order" %}</h2>
+{% if data.is_split %}
+<p style="margin: 0 0 8px 0;">{{ split_note }}</p>
+{% for part in data.parts %}
+<h3 style="margin: 16px 0 0 0; font-size: 16px; line-height: 22px; font-weight: bold;">{% blocktrans with number=part.order_number %}Order {{ number }}{% endblocktrans %}</h3>
+{% for item in part.items %}{% include 'base/partials/item_row.html' %}{% endfor %}
+{% endfor %}
+{% else %}
+{% for part in data.parts %}{% for item in part.items %}{% include 'base/partials/item_row.html' %}{% endfor %}{% endfor %}
+{% endif %}
+
+{% if data.discounts %}
+<h2 style="margin: 24px 0 4px 0; font-size: 18px; line-height: 24px; font-weight: bold;">{% trans "Discounts" %}</h2>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  {% for discount in data.discounts %}{% include 'base/partials/summary_row.html' with label=discount.label amount=discount.amount strong=False %}{% endfor %}
+</table>
+{% endif %}
+
+<h2 style="margin: 24px 0 4px 0; font-size: 18px; line-height: 24px; font-weight: bold;">{% trans "Delivery" %}</h2>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  {% include 'base/partials/summary_row.html' with label=data.delivery.method_name amount=data.delivery.price strong=False %}
+</table>
+{% if data.delivery.pickup_point %}
+<p style="margin: 8px 0 0 0;"><strong>{% trans "Pickup point" %}:</strong> {{ data.delivery.pickup_point.name }}{% for line in data.delivery.pickup_point.address_lines %}<br>{{ line }}{% endfor %}</p>
+{% elif data.delivery.address_lines %}
+<p style="margin: 8px 0 0 0;"><strong>{% trans "Delivery address" %}:</strong>{% for line in data.delivery.address_lines %}<br>{{ line }}{% endfor %}</p>
+{% endif %}
+
+<h2 style="margin: 24px 0 4px 0; font-size: 18px; line-height: 24px; font-weight: bold;">{% trans "Payment" %}</h2>
+<p style="margin: 0;">{{ data.payment.method_name }}{% if data.payment.fee %} ({% trans "fee" %}: {{ data.payment.fee }} {{ currency }}){% endif %}</p>
+{% if data.payment.is_paid %}
+<p style="margin: 8px 0 0 0;">{{ paid_note }}</p>
+{% elif data.payment.kind == "transfer" %}
+{% include 'base/partials/box.html' with heading=transfer_heading rows=transfer_rows body_html=instructions_html note=transfer_note %}
+{% elif data.payment.kind == "cod" %}
+<p style="margin: 8px 0 0 0;">{{ cod_note }}{% if data.payment.amount_due %} <strong>{{ data.payment.amount_due }} {{ currency }}</strong>{% endif %}</p>
+{% endif %}
+
+<h2 style="margin: 24px 0 4px 0; font-size: 18px; line-height: 24px; font-weight: bold;">{% trans "Summary" %}</h2>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  {% trans "Items" as items_label %}{% trans "Delivery" as delivery_label %}{% trans "Payment fee" as fee_label %}{% trans "Discount" as discount_label %}{% trans "Voucher" as voucher_label %}{% trans "Total" as total_label %}{% trans "Including tax" as tax_label %}
+  {% include 'base/partials/summary_row.html' with label=items_label amount=data.totals.items strong=False %}
+  {% include 'base/partials/summary_row.html' with label=delivery_label amount=data.totals.delivery strong=False %}
+  {% if data.totals.payment_fee %}{% include 'base/partials/summary_row.html' with label=fee_label amount=data.totals.payment_fee strong=False %}{% endif %}
+  {% if data.totals.discount %}{% include 'base/partials/summary_row.html' with label=discount_label amount=data.totals.discount strong=False %}{% endif %}
+  {% if data.totals.voucher %}{% include 'base/partials/summary_row.html' with label=voucher_label amount=data.totals.voucher strong=False %}{% endif %}
+  {% include 'base/partials/summary_row.html' with label=total_label amount=data.totals.total strong=True %}
+  {% if data.totals.tax %}{% include 'base/partials/summary_row.html' with label=tax_label amount=data.totals.tax strong=False %}{% endif %}
+</table>
+
+{% if data.billing_lines %}
+<h2 style="margin: 24px 0 4px 0; font-size: 18px; line-height: 24px; font-weight: bold;">{% trans "Billing details" %}</h2>
+<p style="margin: 0;">{% for line in data.billing_lines %}{% if not forloop.first %}<br>{% endif %}{{ line }}{% endfor %}</p>
+{% endif %}
+
+{% if data.comment %}
+<h2 style="margin: 24px 0 4px 0; font-size: 18px; line-height: 24px; font-weight: bold;">{% trans "Your comment" %}</h2>
+<p style="margin: 0;">{{ data.comment|linebreaksbr }}</p>
+{% endif %}
+
+<p style="margin: 24px 0 0 0; font-size: 14px; line-height: 20px;">{{ help }}</p>
+{% endblock %}

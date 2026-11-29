@@ -1,0 +1,51 @@
+{% extends 'base/layout.txt' %}{% load i18n %}{% block content %}{{ heading }}
+{% if data.customer_name %}
+{% blocktrans with name=data.customer_name %}Hello {{ name }},{% endblocktrans %}{% endif %}
+{{ intro }}
+
+{% trans "Order number" %}: {{ data.order_numbers }}
+{% trans "Order date" %}: {{ data.placed_at|date:"Y-m-d H:i" }}
+
+{% trans "Your order" %}
+{% if data.is_split %}{{ split_note }}
+{% for part in data.parts %}
+{% blocktrans with number=part.order_number %}Order {{ number }}{% endblocktrans %}
+{% for item in part.items %}{% include 'base/partials/item_row.txt' %}{% endfor %}{% endfor %}{% else %}{% for part in data.parts %}{% for item in part.items %}{% include 'base/partials/item_row.txt' %}{% endfor %}{% endfor %}{% endif %}
+{% if data.discounts %}
+{% trans "Discounts" %}
+{% for discount in data.discounts %}{{ discount.label }}: {{ discount.amount }} {{ currency }}
+{% endfor %}{% endif %}
+{% trans "Delivery" %}
+{{ data.delivery.method_name }}: {{ data.delivery.price }} {{ currency }}
+{% if data.delivery.pickup_point %}{% trans "Pickup point" %}: {{ data.delivery.pickup_point.name }}
+{% for line in data.delivery.pickup_point.address_lines %}{{ line }}
+{% endfor %}{% elif data.delivery.address_lines %}{% trans "Delivery address" %}:
+{% for line in data.delivery.address_lines %}{{ line }}
+{% endfor %}{% endif %}
+{% trans "Payment" %}
+{{ data.payment.method_name }}{% if data.payment.fee %} ({% trans "fee" %}: {{ data.payment.fee }} {{ currency }}){% endif %}
+{% if data.payment.is_paid %}{{ paid_note }}
+{% elif data.payment.kind == "transfer" %}
+{{ transfer_heading }}
+{% for label, value in transfer_rows %}{{ label }}: {{ value }}
+{% endfor %}{% if instructions_text %}{{ instructions_text }}
+{% endif %}{{ transfer_note }}
+{% elif data.payment.kind == "cod" %}{{ cod_note }}{% if data.payment.amount_due %} {{ data.payment.amount_due }} {{ currency }}{% endif %}
+{% endif %}
+{% trans "Summary" %}
+{% trans "Items" %}: {{ data.totals.items }} {{ currency }}
+{% trans "Delivery" %}: {{ data.totals.delivery }} {{ currency }}
+{% if data.totals.payment_fee %}{% trans "Payment fee" %}: {{ data.totals.payment_fee }} {{ currency }}
+{% endif %}{% if data.totals.discount %}{% trans "Discount" %}: {{ data.totals.discount }} {{ currency }}
+{% endif %}{% if data.totals.voucher %}{% trans "Voucher" %}: {{ data.totals.voucher }} {{ currency }}
+{% endif %}{% trans "Total" %}: {{ data.totals.total }} {{ currency }}
+{% if data.totals.tax %}{% trans "Including tax" %}: {{ data.totals.tax }} {{ currency }}
+{% endif %}{% if data.billing_lines %}
+{% trans "Billing details" %}
+{% for line in data.billing_lines %}{{ line }}
+{% endfor %}{% endif %}{% if data.comment %}
+{% trans "Your comment" %}
+{{ data.comment }}
+{% endif %}
+{{ help }}
+{% endblock %}

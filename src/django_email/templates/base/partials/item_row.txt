@@ -1,0 +1,5 @@
+{% load i18n %}- {{ item.name }}{% if item.is_gift %} ({% trans "gift" %}){% endif %}
+{% if item.variant_line %}  {{ item.variant_line }}
+{% endif %}  {% trans "SKU" %}: {{ item.sku }}
+{% for sub_item in item.sub_items %}  - {{ sub_item }}
+{% endfor %}  {{ item.quantity }} x {{ item.unit_price }} {{ currency }} = {{ item.total_price }} {{ currency }}

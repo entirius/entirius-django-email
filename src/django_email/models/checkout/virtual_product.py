@@ -45,8 +45,8 @@ class CheckoutVirtualProduct(models.Model):
             ),
             "order": (str(self.order).replace("|order_id|", order_id) if self.order else f"{order} {order_id}"),
             "products_copy": self.products or _("Products"),
-            "key_name": str(self.key_name),
-            "additional_key_name": str(self.additional_key_name),
+            "key_name": self.key_name or "",
+            "additional_key_name": self.additional_key_name or "",
             "instructions_copy": self.instructions or _("Instructions"),
             "help": self.help or _("IgnoreOrderMessage"),
         }

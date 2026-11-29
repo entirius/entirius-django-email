@@ -1,6 +1,6 @@
 [project]
 name = "entirius-django-email"
-version = "4.3.0"
+version = "4.4.0"
 description = "Transactional email for Entirius: branded templates per sales channel and language, with an admin API"
 keywords = ["django", "email", "transactional-email", "templates", "ecommerce", "entirius"]
 classifiers = [
@@ -29,6 +29,7 @@ dependencies = [
     "entirius-django-utils>=2.0.0",
     "entirius-django-regional>=2.0.0",
     "entirius-py-process-logger>=2.0.0",
+    "nh3>=0.3",
 ]
 
 [project.optional-dependencies]

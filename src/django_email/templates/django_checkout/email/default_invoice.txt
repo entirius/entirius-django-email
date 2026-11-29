@@ -1,7 +1,6 @@
-{{ subject }}
+{% extends 'base/layout.txt' %}{% block content %}{% if intro %}{{ intro|striptags }}
 
-{{ intro }}
+{% endif %}{% if body %}{{ body|striptags }}
 
-{{ body }}
-
-{{ footer }}
+{% endif %}{% if footer %}{{ footer|striptags }}
+{% endif %}{% endblock %}

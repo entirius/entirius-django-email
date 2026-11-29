@@ -1,5 +1,51 @@
 # Changelog
 
+## 4.4.0 — 2026-11-29
+
+- **Order confirmation and cancellation emails.** `OrderConfirmationEmail` (`ORDER_CONFIRMATION`) and
+  `OrderCanceledEmail` (`ORDER_CANCELED`) render HTML and text, PL and EN, from the frozen dataclasses
+  `django_email.dto.OrderConfirmationData` / `OrderCanceledData`; a split purchase lists every part under its own order
+  number with one set of totals. `render(data)` returns `(subject, text, html)`. Payment instructions HTML is
+  sanitised with `nh3` (new dependency `nh3>=0.3`).
+- Copy models `CheckoutOrderConfirmation` and `CheckoutOrderCanceled` (migration `0019`, Django admin, admin API slugs
+  `checkout-order-confirmation` / `checkout-order-canceled`); empty fields fall back to gettext.
+- Template paths `ORDER_CONFIRMATION_EMAIL_TEMPLATE_PATH`, `ORDER_CANCELED_EMAIL_TEMPLATE_PATH`; `test-email` types
+  `order_confirmation`, `order_canceled`.
+- **Shared layout** `base/layout.html|txt` (blocks `preheader`, `content`) with partials `item_row`, `summary_row`,
+  `box`, `button`: table layout with inline styles for Gmail, Outlook and phones, `color-scheme` meta, MSO container.
+- Admin API: `GET templates/<slug>/preview/?language=&variant=` renders a type from sample data
+  (`{subject, html, text}`).
+- `EmailDomain.send_email` always sends one multipart message (text + HTML) with BCC and `extra_headers` on it; a
+  call with `extra_headers` used to send an HTML-only message without the text part. A call without HTML stays plain
+  text.
+- **Every email type on the shared layout.** Accounts, newsletter signup, invoice, virtual products (checkout and
+  allegro), the three voucher emails, the four contact-forms emails, loyalty coupon and return confirmation extend
+  `base/layout.html|txt`: same header, footer, button and box as the order emails, `<html lang>` of the recipient
+  (the hard-coded `lang="pl"` is gone), a one-line preheader (none on the staff emails), a text part with the same
+  content. Wording, template paths, context variables and copy models are unchanged; a brand override of
+  `base/header.html` / `base/footer.html` applies to every type. New gettext string `Your invoice is attached.` (PL,
+  EN).
+- Invoice, return confirmation and contact-form messages with files now carry a text part next to the HTML:
+  `send_email` takes `attachments` (`(filename, content, mimetype)`), `send_email_with_attachments` and
+  `send_email_with_bytes_attachment` take the text part as `message` and go through it.
+- `EmailService.channel_context()`: channel variables plus `language` and `font_stack`, the context `base/layout`
+  needs; `font_stack` and `SYSTEM_FONT_STACK` live in `django_email.service`.
+- `base/partials/box.html` adds no second colon to a label that already ends in one; `summary_row.html` takes `wrap`
+  for free-text values (contact and booking details).
+- Virtual product copy models with an empty key name no longer render the label "None".
+- BCC selection: the three voucher types (`VOUCHER_ISSUED_ON_PURCHASE`, `VOUCHER_ISSUED_BY_ADMIN`, `VOUCHER_RESEND`)
+  and the two order types are in `EMAIL_TYPE_CHOICES`, so their BCC switch can be set.
+
+- **Back-in-stock emails** for django-stock-alerts: `StockAlertSignupEmail` (`STOCK_ALERT_SIGNUP`) and
+  `StockAlertAvailableEmail` (`STOCK_ALERT_AVAILABLE`) on the shared layout, PL and EN, from
+  `django_email.dto.StockAlertData`: product card with a 240 px picture row, button to the product, cancel link in the
+  footer and in a `List-Unsubscribe` header. Copy model `StockAlertsEmail` (migration `0020`, Django admin, admin API
+  slugs `stock-alerts-signup` / `stock-alerts-available`, each exposing only its email's fields); template paths
+  `STOCK_ALERT_SIGNUP_EMAIL_TEMPLATE_PATH`, `STOCK_ALERT_AVAILABLE_EMAIL_TEMPLATE_PATH`; `test-email` types
+  `stock_alert_signup`, `stock_alert_available`; both types in `EMAIL_TYPE_CHOICES` (BCC switch).
+- `django_email.urls_helper.absolute_media_url()` and the setting `EMAIL_MEDIA_BASE_URL` (default `None`): absolute
+  picture URLs for emails.
+
 ## 4.3.0 — 2026-10-27
 
 - Contact-form submission subject (`ContactFormsSubmission.subject`) understands `<contact_form_id>`, substituted with

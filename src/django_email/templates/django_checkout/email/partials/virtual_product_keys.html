@@ -1,0 +1,8 @@
+{# Product keys, instructions and help of the virtual product emails (checkout and allegro). #}
+<h2 style="margin: 24px 0 4px 0; font-size: 18px; line-height: 24px; font-weight: bold;">{{ products_copy }}</h2>
+{% for product, rows in product_keys %}{% if rows %}{% include 'base/partials/box.html' with heading=product.name rows=rows note=None %}{% else %}{% include 'base/partials/box.html' with heading=product.name rows=None note=product.key %}{% endif %}{% endfor %}
+{% if instructions %}
+<h2 style="margin: 24px 0 4px 0; font-size: 18px; line-height: 24px; font-weight: bold;">{{ instructions_copy }}</h2>
+{% for instruction in instructions %}<p style="margin: 8px 0 0 0;"><strong>{{ instruction.name }}</strong><br>{{ instruction.content|safe }}</p>{% endfor %}
+{% endif %}
+<p style="margin: 24px 0 0 0; font-size: 14px; line-height: 20px;">{{ help|safe }}</p>

@@ -1,0 +1,11 @@
+{% load i18n %}{% trans "Body" as body_default %}{% if label_email %}{{ label_email }}{% else %}{% trans "Email" %}{% endif %}: {{ form_email }}
+{% if form_type %}{% if label_type %}{{ label_type }}{% else %}{% trans "Type" %}{% endif %}: {{ form_type }}
+{% endif %}{% if form_slug %}{% if label_form %}{{ label_form }}{% else %}{% trans "Form" %}{% endif %}: {{ form_slug }}
+{% endif %}{% if form_code %}{% if label_code %}{{ label_code }}{% else %}{% trans "Code" %}{% endif %}: {{ form_code }}
+{% endif %}{% for row in form_body_rows %}
+{% firstof row.label label_body body_default %}:
+{{ row.value }}
+{% empty %}{% if form_body %}
+{% firstof label_body body_default %}:
+{{ form_body }}
+{% endif %}{% endfor %}

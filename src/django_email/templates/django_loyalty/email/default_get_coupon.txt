@@ -1,15 +1,11 @@
-{% load i18n %}
-
-{{ welcome }}
+{% extends 'base/layout.txt' %}{% block content %}{{ welcome }}
 
 {{ thank_you }}
 
-{{ coupon_copy }}: {{loyalty_coupon}}
+{{ coupon_copy }}: {{ loyalty_coupon }}
 
-{% if coupon_button %}
-    {{ coupon_button }}
-{% else %}
-    {{ confirmation_link }}
-{% endif %}
+{% if coupon_button %}{{ coupon_button }}
+{% endif %}{{ confirmation_link }}
 
 {{ help }}
+{% endblock %}
