@@ -9,7 +9,7 @@ class ChannelResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     pk: int = Field(description="Primary key", examples=[1])
-    idx: str = Field(description="Channel identifier", examples=["default-europe"])
+    idx: str = Field(description="Channel identifier", examples=["example-store"])
     label: str = Field(description="Display name", examples=["Default Europe"])
     from_name: str | None = Field(None, description="Sender display name", examples=["My Store"])
     from_email: str | None = Field(None, description="Sender email address", examples=["noreply@store.com"])

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The OpenAPI examples of channel identifiers read `example-store`, a neutral name.
+
 ## 4.4.0 — 2026-11-29
 
 - **Order confirmation and cancellation emails.** `OrderConfirmationEmail` (`ORDER_CONFIRMATION`) and
