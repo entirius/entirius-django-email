@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.4.0 — 2026-11-29
 
 - **Order confirmation and cancellation emails.** `OrderConfirmationEmail` (`ORDER_CONFIRMATION`) and
   `OrderCanceledEmail` (`ORDER_CANCELED`) render HTML and text, PL and EN, from the frozen dataclasses
