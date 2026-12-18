@@ -34,8 +34,11 @@ class ChannelAdmin(ModelAdmin):
         (
             "From",
             {
-                "description": "Priority: 1. from_t9n, 2. from_name & from_email, 3. settings DEFAULT_FROM_EMAIL",
-                "fields": ("from_name", "from_email", "from_t9n"),
+                "description": (
+                    "Priority: 1. from_t9n, 2. from_name & from_email, 3. settings DEFAULT_FROM_EMAIL. "
+                    "Reply-To: 1. from_t9n, 2. reply_to_email, else no Reply-To header."
+                ),
+                "fields": ("from_name", "from_email", "reply_to_email", "from_t9n"),
             },
         ),
         (

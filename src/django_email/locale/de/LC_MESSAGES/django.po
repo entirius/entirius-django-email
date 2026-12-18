@@ -183,3 +183,21 @@ msgstr "Danke für Ihre Kontaktaufnahme"
 #: templates/django_contact_forms/email/contact_form_client_copy.txt
 msgid "We have received your message and will get back to you soon. Below is a copy for your records."
 msgstr "Wir haben Ihre Nachricht erhalten und melden uns in Kürze. Nachfolgend eine Kopie für Ihre Unterlagen."
+
+msgid "Newsletter Signup Confirmation"
+msgstr "Bestätigen Sie Ihre Newsletter-Anmeldung"
+
+msgid "NewsletterWelcomeMessage"
+msgstr "Vielen Dank für Ihre Newsletter-Anmeldung"
+
+msgid "NewsletterConfirmMessage"
+msgstr "Um die Anmeldung abzuschließen, bestätigen Sie bitte Ihre E-Mail-Adresse:"
+
+msgid "NewsletterConfirmButton"
+msgstr "Anmeldung bestätigen"
+
+msgid "NewsletterHelpMessage"
+msgstr "Wenn Sie sich nicht angemeldet haben, ignorieren Sie bitte diese Nachricht."
+
+msgid "Unsubscribe"
+msgstr "Abmelden"

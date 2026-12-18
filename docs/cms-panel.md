@@ -29,6 +29,7 @@ Edit the visual and sender settings that apply to all emails sent through this c
 |-------|-------------|
 | From Name | Sender display name (e.g., "My Store") |
 | From Email | Global sender address (fallback when no per-language override exists) |
+| Reply-To Email | Address that receives customer replies; empty = replies go to the sender address (needs a CMS release with this field) |
 | Main Background Color | Header banner background (hex color) |
 | Body Background Color | Email body background (hex color) |
 

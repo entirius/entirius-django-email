@@ -104,6 +104,23 @@ Callers in django-contact-forms and django-agreements import this helper rather 
 2. Channel-level `Channel.from_email` / `Channel.from_name`
 3. `DEFAULT_FROM_EMAIL` setting
 
+## Reply-To
+
+Replies go to the sender unless the channel names another address, e.g. mail from `noreply@` with replies to `shop@`.
+`EmailService` sets the `Reply-To` header of every email of the channel in this order:
+
+1. `Channel.from_t9n[lang]["reply_to_email"]`
+2. `Channel.reply_to_email`
+3. Neither set: no `Reply-To` header
+
+The two parts are independent: a language that overrides only `from_email` keeps the channel's `reply_to_email`. A
+`Reply-To` in the `extra_headers` of `EmailDomain.send_email` wins over both. Code that uses `EmailDomain` directly
+calls `set_reply_to()` itself.
+
+The footer's default sentence asking the recipient not to reply (`FooterAutomaticCopy`) is left out when the channel has
+a Reply-To address; a `footer_automatic_copy` set in the language config always shows. A brand override of
+`base/footer.html` decides for itself: the template variable is `reply_to_email`.
+
 ## Contact Form Submission
 
 - **Subject token.** `<contact_form_id>` in the `ContactFormsSubmission.subject` is replaced with the submission id

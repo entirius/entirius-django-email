@@ -10,8 +10,17 @@ class Channel(models.Model):
     label = models.CharField(max_length=64)
     from_name = models.CharField(max_length=256, null=True, blank=True)
     from_email = models.EmailField(null=True, blank=True)
+    reply_to_email = models.EmailField(
+        null=True,
+        blank=True,
+        help_text="Address that receives replies (Reply-To header). Empty = replies go to the sender address.",
+    )
     from_t9n = models.JSONField(
-        null=True, blank=True, help_text="Should be in format: {pl: {from_name: ABC, from_email: abc@example.com}}"
+        null=True,
+        blank=True,
+        help_text=(
+            "Should be in format: {pl: {from_name: ABC, from_email: abc@example.com, reply_to_email: shop@example.com}}"
+        ),
     )
     main_background_color = models.CharField(max_length=10, default="#FFFFFF")
     body_background_color = models.CharField(max_length=10, default="#EDEDED")
@@ -43,6 +52,11 @@ class Channel(models.Model):
             return [self.bcc_email]
         return []
 
+    def get_reply_to(self, lang: str) -> str | None:
+        """Return the Reply-To address: the language's ``reply_to_email`` in ``from_t9n``, else the channel's."""
+        overrides = (self.from_t9n or {}).get(lang) or {}
+        return overrides.get("reply_to_email") or self.reply_to_email or None
+
     def get_lang_config(self, lang: str):
         """
         Get language-specific configuration for this channel.
@@ -68,6 +82,7 @@ class Channel(models.Model):
             "brand_text_clr": self.brand_text_color,
             "font_family": self.font_family,
             "logo_max_width": self.logo_max_width,
+            "reply_to_email": self.get_reply_to(lang),
         }
 
         # Add language-specific config if available
