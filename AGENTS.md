@@ -27,7 +27,7 @@ with an admin API and ready-made email services for platform flows.
 
 ## Architecture
 
-- `models/` — `Channel` (branding: colors, fonts, sender info), `LangChannelConfig` (per-language
+- `models/` — `Channel` (branding: colors, fonts, sender info, Reply-To), `LangChannelConfig` (per-language
   overrides), per-flow email log models under `accounts/`, `checkout/`, `loyalty/`, `returns/`,
   `allegro/`, `agreements/`.
 - `service/` — `EmailService` abstract base + concrete implementations per flow

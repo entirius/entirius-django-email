@@ -479,3 +479,21 @@ msgstr "Produkt, na który czekasz, można znów kupić."
 
 msgid "Quantities are limited and other people waiting for it have been told too."
 msgstr "Liczba sztuk jest ograniczona, a wiadomość dostały też inne osoby, które na niego czekały."
+
+msgid "Newsletter Signup Confirmation"
+msgstr "Potwierdź zapis do newslettera"
+
+msgid "NewsletterWelcomeMessage"
+msgstr "Dziękujemy za zapis do newslettera"
+
+msgid "NewsletterConfirmMessage"
+msgstr "Aby dokończyć zapis, potwierdź swój adres e-mail:"
+
+msgid "NewsletterConfirmButton"
+msgstr "Potwierdzam zapis"
+
+msgid "NewsletterHelpMessage"
+msgstr "Jeśli ten zapis nie pochodzi od Ciebie, zignoruj tę wiadomość."
+
+msgid "Unsubscribe"
+msgstr "Wypisz się"

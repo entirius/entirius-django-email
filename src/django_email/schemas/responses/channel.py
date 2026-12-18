@@ -13,10 +13,13 @@ class ChannelResponse(BaseModel):
     label: str = Field(description="Display name", examples=["Default Europe"])
     from_name: str | None = Field(None, description="Sender display name", examples=["My Store"])
     from_email: str | None = Field(None, description="Sender email address", examples=["noreply@store.com"])
+    reply_to_email: str | None = Field(
+        None, description="Address that receives replies (Reply-To header)", examples=["shop@store.com"]
+    )
     from_t9n: dict | None = Field(
         None,
         description="Per-language sender override JSON",
-        examples=[{"en": {"from_name": "Store", "from_email": "en@store.com"}}],
+        examples=[{"en": {"from_name": "Store", "from_email": "en@store.com", "reply_to_email": "help@store.com"}}],
     )
     main_background_color: str = Field(description="Main background hex color", examples=["#FFFFFF"])
     body_background_color: str = Field(description="Body background hex color", examples=["#EDEDED"])

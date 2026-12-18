@@ -281,6 +281,27 @@ class TestChannelUpdate:
         assert data["from_name"] == "New Name"
         assert data["from_email"] == "new@test.com"
 
+    def test_patch_sets_and_clears_reply_to(self, authenticated_client, channel):
+        url = channel_detail_url(pk=channel.pk)
+
+        response = authenticated_client.patch(url, {"reply_to_email": "shop@test.com"}, format="json")
+        assert response.status_code == 200
+        assert authenticated_client.get(url).json()["reply_to_email"] == "shop@test.com"
+
+        response = authenticated_client.patch(url, {"reply_to_email": ""}, format="json")
+        assert response.status_code == 200
+        assert response.json()["reply_to_email"] is None
+
+    @pytest.mark.parametrize("value", ["not-an-address", "a@test.com\nBcc: b@test.com", f"{'a' * 250}@test.com"])
+    def test_patch_rejects_an_invalid_reply_to(self, authenticated_client, channel, value):
+        response = authenticated_client.patch(
+            channel_detail_url(pk=channel.pk), {"reply_to_email": value}, format="json"
+        )
+
+        assert response.status_code == 400
+        channel.refresh_from_db()
+        assert channel.reply_to_email is None
+
     def test_patch_partial_does_not_overwrite_other_fields(self, authenticated_client, channel):
         # Arrange
         original_label = channel.label
