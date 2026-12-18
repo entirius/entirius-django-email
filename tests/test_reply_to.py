@@ -4,6 +4,10 @@
 
 """Reply-To of a channel: `Channel.reply_to_email`, its per-language override in `from_t9n`, and every send path."""
 
+import email.policy
+from email import message_from_bytes
+
+import django
 import pytest
 from django.core import mail
 from process_logger import ProcessLogger
@@ -78,3 +82,33 @@ def test_every_email_type_carries_the_channel_reply_to(tmp_path, case):
     channel.reply_to_email = SHOP
     channel.save()
     assert send_case(case, channel, "pl", tmp_path).message()["Reply-To"] == SHOP
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("reply_to_email", "footer_copy", "asks_not_to_reply"),
+    [(None, "", True), (SHOP, "", False), (SHOP, "Own", False)],
+)
+def test_footer_does_not_refuse_replies_the_channel_takes(tmp_path, reply_to_email, footer_copy, asks_not_to_reply):
+    channel = make_channel()
+    channel.reply_to_email = reply_to_email
+    channel.save()
+    channel.lang_configs.update(footer_automatic_copy=footer_copy)
+
+    message = send_case(CASES[0], channel, "en", tmp_path)
+
+    for part in (message.alternatives[0][0], message.body):
+        assert ("Please do not respond" in part) is asks_not_to_reply
+        assert ("Own" in part) is bool(footer_copy)
+
+
+def test_long_unsubscribe_url_is_not_encoded():
+    """The SMTP backend passes `policy.SMTP` since Django 6.0; before that there is no such argument."""
+    url = "https://example.com/newsletter/unsubscribe?token=" + "eyJ1:abc-" * 30
+    send(extra_headers={"List-Unsubscribe": f"<{url}>"})
+    kwargs = {"policy": email.policy.SMTP} if django.VERSION >= (6, 0) else {}
+    wire = mail.outbox[-1].message(**kwargs).as_bytes()
+
+    assert f"<{url}>".encode() in wire
+    assert b"=?utf-8?" not in wire
+    assert message_from_bytes(wire)["Reply-To"] == SHOP

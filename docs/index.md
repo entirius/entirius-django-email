@@ -117,8 +117,9 @@ The two parts are independent: a language that overrides only `from_email` keeps
 `Reply-To` in the `extra_headers` of `EmailDomain.send_email` wins over both. Code that uses `EmailDomain` directly
 calls `set_reply_to()` itself.
 
-The default footer asks the recipient not to reply (`FooterAutomaticCopy`). A channel that takes replies should set its
-own `footer_automatic_copy` in the language config.
+The footer's default sentence asking the recipient not to reply (`FooterAutomaticCopy`) is left out when the channel has
+a Reply-To address; a `footer_automatic_copy` set in the language config always shows. A brand override of
+`base/footer.html` decides for itself: the template variable is `reply_to_email`.
 
 ## Contact Form Submission
 

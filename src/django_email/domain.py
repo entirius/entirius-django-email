@@ -5,11 +5,12 @@
 import logging
 from smtplib import SMTPException, SMTPServerDisconnected
 
-from django.core.mail import EmailMultiAlternatives, get_connection
+from django.core.mail import get_connection
 from django_utils.api.exceptions import BadRequest
 from process_logger import ProcessLoggerMixin
 
 from django_email import settings
+from django_email.message import ChannelEmailMessage
 
 _log = logging.getLogger(__name__)
 
@@ -137,7 +138,7 @@ class EmailDomain(ProcessLoggerMixin):
             self.logger.add_log_param_once("recipient_list", recipient_list)
             from_email = self.get_from_email()
             self.logger.add_log_param_once("from_email", from_email)
-            email_msg = EmailMultiAlternatives(
+            email_msg = ChannelEmailMessage(
                 subject=subject,
                 body=message,
                 from_email=from_email,

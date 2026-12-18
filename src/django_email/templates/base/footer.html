@@ -43,7 +43,7 @@
                 </p>
                 {% endif %}
 
-                <p style="margin: 0; font-weight: normal; font-size: 11px; line-height: 16px; padding-top: 10px;">{% if footer_automatic_copy %}{{ footer_automatic_copy|linebreaks }}{% else %}{% trans 'FooterAutomaticCopy' %}{% endif %}</p>
+                {% if footer_automatic_copy or not reply_to_email %}<p style="margin: 0; font-weight: normal; font-size: 11px; line-height: 16px; padding-top: 10px;">{% if footer_automatic_copy %}{{ footer_automatic_copy|linebreaks }}{% else %}{% trans 'FooterAutomaticCopy' %}{% endif %}</p>{% endif %}
 
               </td>
             </tr>

@@ -82,6 +82,7 @@ class Channel(models.Model):
             "brand_text_clr": self.brand_text_color,
             "font_family": self.font_family,
             "logo_max_width": self.logo_max_width,
+            "reply_to_email": self.get_reply_to(lang),
         }
 
         # Add language-specific config if available

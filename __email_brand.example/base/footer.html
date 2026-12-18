@@ -47,7 +47,7 @@
                 </p>
                 {% endif %}
 
-                <p style="margin: 0; font-weight: normal; font-size: 11px; line-height: 16px; padding-top: 10px;">{% trans 'FooterAutomaticCopy' %}</p>
+                {% if not reply_to_email %}<p style="margin: 0; font-weight: normal; font-size: 11px; line-height: 16px; padding-top: 10px;">{% trans 'FooterAutomaticCopy' %}</p>{% endif %}
 
               </td>
             </tr>
