@@ -11,10 +11,12 @@ Focuses on model behavior:
 """
 
 import pytest
+from django.core import mail
 
 from django_email.models.agreements.newsletter_signup import AgreementsNewsletterSignup
+from django_email.service.agreements.newsletter_signup import NewsletterSignupEmail
 
-from .factories import AgreementsNewsletterSignupFactory, ChannelFactory
+from .factories import AgreementsNewsletterSignupFactory, ChannelFactory, _get_or_create_language
 
 # ---------------------------------------------------------------------------
 # AgreementsNewsletterSignup model behavior
@@ -142,3 +144,50 @@ class TestAgreementsNewsletterSignupCreation:
         assert template.confirm_copy is None
         assert template.confirm_button is None
         assert template.help is None
+
+
+@pytest.fixture
+def send_newsletter(db, monkeypatch, settings):
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    monkeypatch.setattr("django_email.service.EMAIL_AVAILABLE_LANGUAGES", ["pl", "en", "de"])
+    channel = ChannelFactory(idx="newsletter")
+
+    def send(language: str, **row):
+        db_language = _get_or_create_language(language)
+        if row:
+            AgreementsNewsletterSignup.objects.create(channel=channel, language=db_language, **row)
+        NewsletterSignupEmail(language=language, channel_idx=channel.idx).send(
+            email=["user@example.com"],
+            confirmation_link="https://example.com/confirm",
+            unsubscribe_url="https://example.com/unsubscribe",
+        )
+        return mail.outbox[-1]
+
+    return send
+
+
+class TestNewsletterWithoutCmsRow:
+    @pytest.mark.parametrize(
+        ("language", "subject", "button", "unsubscribe"),
+        [
+            ("pl", "Potwierdź zapis do newslettera", "Potwierdzam zapis", "Wypisz się"),
+            ("en", "Confirm your newsletter subscription", "Confirm subscription", "Unsubscribe"),
+            ("de", "Bestätigen Sie Ihre Newsletter-Anmeldung", "Anmeldung bestätigen", "Abmelden"),
+        ],
+    )
+    def test_plain_wording_instead_of_keys(self, send_newsletter, language, subject, button, unsubscribe):
+        message = send_newsletter(language)
+        html = message.alternatives[0][0]
+
+        assert message.subject == subject
+        assert button in html and button in message.body
+        assert unsubscribe in html
+        for key in ("NewsletterWelcome", "NewsletterConfirm", "NewsletterHelp", "Footer", "HeaderQuestion"):
+            assert key not in html + message.body
+
+    def test_cms_row_still_wins(self, send_newsletter):
+        message = send_newsletter("pl", subject="Temat z CMS", confirm_button="Przycisk z CMS")
+
+        assert message.subject == "Temat z CMS"
+        assert "Przycisk z CMS" in message.body
+        assert "Potwierdzam zapis" not in message.body

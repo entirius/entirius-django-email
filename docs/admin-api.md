@@ -102,6 +102,7 @@ curl -X PATCH \
   -d '{
     "from_name": "My Store",
     "from_email": "noreply@mystore.com",
+    "reply_to_email": "shop@mystore.com",
     "main_background_color": "#1A1C25",
     "body_background_color": "#F5F5F5"
   }'

@@ -101,6 +101,7 @@ def _build_channel_response(channel: Any) -> ChannelResponse:
         label=channel.label,
         from_name=channel.from_name,
         from_email=channel.from_email,
+        reply_to_email=channel.reply_to_email,
         from_t9n=channel.from_t9n,
         main_background_color=channel.main_background_color,
         body_background_color=channel.body_background_color,

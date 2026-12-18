@@ -473,3 +473,21 @@ msgstr "The product you have been waiting for can be bought again."
 
 msgid "Quantities are limited and other people waiting for it have been told too."
 msgstr "Quantities are limited and other people waiting for it have been told too."
+
+msgid "Newsletter Signup Confirmation"
+msgstr "Confirm your newsletter subscription"
+
+msgid "NewsletterWelcomeMessage"
+msgstr "Thank you for subscribing to our newsletter"
+
+msgid "NewsletterConfirmMessage"
+msgstr "To complete your subscription, please confirm your email address:"
+
+msgid "NewsletterConfirmButton"
+msgstr "Confirm subscription"
+
+msgid "NewsletterHelpMessage"
+msgstr "If you did not sign up, please ignore this message."
+
+msgid "Unsubscribe"
+msgstr "Unsubscribe"

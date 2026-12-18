@@ -54,6 +54,7 @@ class EmailDomain(ProcessLoggerMixin):
     exception_type: str
     _from_email: str = None
     _bcc: list[str] = None
+    _reply_to: str | None = None
 
     def __init__(self, exception_type: str = ExceptionType.BACKEND, channel_idx: str = None):
         self.exception_type = exception_type
@@ -66,6 +67,16 @@ class EmailDomain(ProcessLoggerMixin):
     def set_bcc(self, bcc: list[str]):
         """Set the blind carbon copy recipients applied to every send on this domain."""
         self._bcc = bcc or None
+
+    def set_reply_to(self, reply_to: str | None):
+        """Set the Reply-To address of every send on this domain; a Reply-To in ``extra_headers`` wins over it."""
+        self._reply_to = reply_to or None
+
+    def _reply_to_for(self, extra_headers: dict[str, str] | None) -> list[str] | None:
+        # Django drops a "reply-to" header not spelled exactly "Reply-To", so the caller's value goes in as the argument.
+        given = (value for name, value in (extra_headers or {}).items() if name.lower() == "reply-to")
+        reply_to = next(given, self._reply_to)
+        return [reply_to] if reply_to else None
 
     def get_from_email(self):
         if self._from_email:
@@ -118,8 +129,8 @@ class EmailDomain(ProcessLoggerMixin):
     ):
         """Send one multipart message: the text part, the HTML alternative when given, then the attachments.
 
-        ``attachments`` are ``(filename, content, mimetype)`` triples. BCC and ``extra_headers`` apply to the same
-        message on every call.
+        ``attachments`` are ``(filename, content, mimetype)`` triples. BCC, Reply-To and ``extra_headers`` apply to
+        the same message on every call.
         """
         try:
             self.logger.add_log_param_once("subject", subject)
@@ -132,6 +143,7 @@ class EmailDomain(ProcessLoggerMixin):
                 from_email=from_email,
                 to=recipient_list,
                 bcc=self._bcc,
+                reply_to=self._reply_to_for(extra_headers),
                 headers=extra_headers,
                 connection=self.channel_smtp_connection or None,
             )

@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `Channel.reply_to_email` (migration `0021`, nullable): every email of the channel sent through `EmailService` carries it
+  as the `Reply-To` header. `from_t9n[<lang>].reply_to_email` overrides it per language. Both empty: no header, as before.
+  Editable in the Django admin and in the admin API (`reply_to_email` in the channel response and `PATCH`; an empty
+  string clears it, an invalid address answers 400).
+- `EmailDomain.set_reply_to()` for callers outside `EmailService`. A `Reply-To` passed in `extra_headers` wins over it, in
+  any letter case (Django alone drops a lowercase `reply-to`).
+
+### Fixed
+
+- The newsletter signup email without a copy row in the CMS showed raw keys (`NewsletterWelcomeMessage` and others). Its
+  subject, texts and button now have PL, EN and DE wording, and so does the footer's `Unsubscribe` link.
+- The compiled German catalog lacked the contact-form copy texts that its source already had.
+
 ## 4.4.1 — 2026-11-29
 
 ### Changed

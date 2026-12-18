@@ -25,6 +25,7 @@ Channel: {
   "label": varchar
   from_name: varchar
   from_email: varchar
+  reply_to_email: varchar
   from_t9n: jsonb
   main_background_color: varchar
   body_background_color: varchar

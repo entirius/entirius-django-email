@@ -47,6 +47,7 @@ class EmailService(ProcessLoggerMixin, ABC):
         self._set_from_email_from_channel()
         if not self.channel:
             raise ValueError("Channel is not set")
+        self.domain.set_reply_to(self.channel.get_reply_to(self.language))
         self.domain.set_bcc(self.channel.get_bcc_recipients(self.EMAIL_NAME))
         try:
             self.model = self.model_class.objects.get(channel=self.channel, language__iso2=self.language)
@@ -105,7 +106,7 @@ class EmailService(ProcessLoggerMixin, ABC):
         base/prerendered_body.html — the same skeleton (base/header + base/footer +
         channel variables) every other email uses — so custom-templated mails keep the
         shop's header and footer. Channel wiring from __init__ (from-name/from-email,
-        bcc, language) applies as usual. `message` is the mandatory text/plain
+        reply-to, bcc, language) applies as usual. `message` is the mandatory text/plain
         alternative.
         """
         context = {"prerendered_body": html_message}
