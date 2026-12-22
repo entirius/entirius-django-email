@@ -1,9 +1,9 @@
-{% load i18n %}{# Booking details of the booking emails: key-value rows, then the message and the call link. #}
+{% load i18n tz %}{# Booking details of the booking emails: key-value rows, then the message and the call link. #}
 {% trans "Date & time" as datetime_default %}{% trans "Name" as name_default %}{% trans "Email" as email_default %}{% trans "Phone" as phone_default %}{% trans "Company" as company_default %}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
   <tr>
     <td valign="top" style="padding: 4px 8px 4px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px; color: {{ main_text_clr|default:'#141414' }};">{{ label_datetime|default:datetime_default }}</td>
-    <td align="right" style="padding: 4px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px; color: {{ main_text_clr|default:'#141414' }};">{% if meeting_start %}{{ meeting_start|date:"l, j F Y" }}<br>{{ meeting_start|date:"H:i" }} – {{ meeting_end|date:"H:i" }} ({{ timezone }}){% endif %}</td>
+    <td align="right" style="padding: 4px 0; font-family: {{ font_stack }}; font-size: 15px; line-height: 22px; color: {{ main_text_clr|default:'#141414' }};">{% if meeting_start %}{{ meeting_start|timezone:timezone|date:"l, j F Y" }}<br>{{ meeting_start|timezone:timezone|date:"H:i" }} – {{ meeting_end|timezone:timezone|date:"H:i" }} ({{ timezone }}){% endif %}</td>
   </tr>
   {% if show_name and booker_name %}{% include 'base/partials/summary_row.html' with label=label_name|default:name_default amount=booker_name currency="" strong=False wrap=True %}{% endif %}
   {% include 'base/partials/summary_row.html' with label=label_email|default:email_default amount=booker_email currency="" strong=False wrap=True %}

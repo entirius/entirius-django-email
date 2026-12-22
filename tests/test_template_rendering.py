@@ -11,7 +11,7 @@ Catches:
 """
 
 import pytest
-from django.template.loader import get_template
+from django.template.loader import get_template, render_to_string
 
 from .factories import (
     AccountsNewAccountFactory,
@@ -420,3 +420,22 @@ class TestBookingConfirmationOverrides:
 
         assert "Cześć Anna," in html
         assert "|booker_name|" not in html
+
+
+@pytest.mark.parametrize("extension", ["html", "txt"])
+def test_booking_time_is_in_the_time_zone_of_the_booking(extension):
+    """The service runs in UTC; 23:30 UTC is already the next day in Warsaw, where the meeting takes place."""
+    from datetime import UTC, datetime
+
+    from django.utils.translation import override
+
+    booking = {
+        "meeting_start": datetime(2027, 7, 5, 23, 30, tzinfo=UTC),
+        "meeting_end": datetime(2027, 7, 6, 0, 15, tzinfo=UTC),
+        "timezone": "Europe/Warsaw",
+    }
+    with override("en"):
+        text = render_to_string(f"django_contact_forms/email/partials/booking_details.{extension}", booking)
+
+    assert "Tuesday, 6 July 2027" in text
+    assert "01:30 – 02:15 (Europe/Warsaw)" in text
