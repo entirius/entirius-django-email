@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Booking emails (to the booker and to the staff) show the meeting in the time zone they name. The day and the hours were
+  converted to the service's `TIME_ZONE`: with `UTC`, a 9:30 meeting read "7:30 (Europe/Warsaw)", and one close to midnight
+  could show the wrong day.
+- A brand override of `booking_details.html|txt` needs the same change: `{{ meeting_start|timezone:timezone|date:"H:i" }}`
+  with `{% load tz %}`.
+
 ## 4.5.0 — 2026-12-18
 
 ### Added
